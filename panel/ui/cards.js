@@ -94,7 +94,7 @@ function appendTagsRow(card, item, { connected, showTagInput }) {
   card.appendChild(row);
 }
 
-function buildActions(item, { connected, revealedSecrets, editingNoteId }) {
+function buildActions(item, { connected, revealedSecrets }) {
   const actions = document.createElement('div');
   actions.className = 'card__actions';
   const hint = 'Reconnect folder first';
@@ -103,14 +103,17 @@ function buildActions(item, { connected, revealedSecrets, editingNoteId }) {
     actions.append(
       makeIconBtn('eye', 'toggle-reveal', revealed ? 'Hide secret' : 'Reveal secret', { disabled: !connected && !item.pending }),
       makeIconBtn('copy', 'copy', 'Copy secret'),
+      makeIconBtn('edit', 'rename-title', 'Rename heading', { disabled: !connected && !item.pending }),
       makeIconBtn('', 'extend-temp', 'Extend +20m', { disabled: !connected && !item.pending, text: '+20m' }),
       makeIconBtn('trash', 'delete', !connected ? hint : 'Delete permanently', { disabled: !connected, danger: true })
     );
     return actions;
   }
   const needFolderOpen = item.type !== 'link';
-  actions.append(makeIconBtn('copy', 'copy', item.type === 'file' || item.type === 'image' ? 'Copy path' : 'Copy'));
-  if (item.type === 'note') actions.append(makeIconBtn('edit', 'edit-note', editingNoteId === item.id ? 'Done editing' : 'Edit note', { disabled: !connected || item.pending }));
+  actions.append(
+    makeIconBtn('copy', 'copy', item.type === 'file' || item.type === 'image' ? 'Copy path' : 'Copy'),
+    makeIconBtn('edit', 'rename-title', 'Rename heading', { disabled: !connected && !item.pending })
+  );
   if (item.type !== 'todo') actions.append(makeIconBtn('open', 'open', needFolderOpen && !connected ? hint : 'Open', { disabled: needFolderOpen && (!connected || item.pending) }));
   actions.append(
     makeIconBtn('pin', 'toggle-pin', item.pinned ? 'Unpin' : 'Pin', { disabled: !connected, cls: `card-icon-btn--pin${item.pinned ? ' is-pinned' : ''}` }),
@@ -123,7 +126,7 @@ function buildActions(item, { connected, revealedSecrets, editingNoteId }) {
 }
 
 function buildNormalCard(item, opts) {
-  const { connected, revealedSecrets, editingNoteId, editingNoteBody, tagInputId, selectedIds } = opts;
+  const { connected, revealedSecrets, editingNoteId, editingNoteBody, editingTitleId, tagInputId, selectedIds } = opts;
   const isSelected = Boolean(selectedIds?.has(item.id));
   const card = document.createElement('article');
   card.className = `card card--${item.type || 'note'}${isSelected ? ' is-selected' : ''}${item.pending ? ' is-pending' : ''}${item.error ? ' is-failed' : ''}`;
@@ -142,10 +145,25 @@ function buildNormalCard(item, opts) {
   const icon = document.createElement('span');
   icon.className = 'card__icon';
   icon.innerHTML = svgIcon(item.type || 'note');
-  const title = document.createElement('span');
-  title.className = 'card__title';
-  title.textContent = item.title || 'Untitled';
-  top.append(icon, title);
+  if (editingTitleId === item.id) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'card__title-input';
+    inp.value = item.title || '';
+    inp.maxLength = 120;
+    inp.placeholder = 'Enter heading title…';
+    inp.dataset.role = 'title-input';
+    inp.setAttribute('aria-label', 'Edit heading title');
+    top.append(icon, inp);
+    queueMicrotask(() => { inp.focus(); inp.select(); });
+  } else {
+    const title = document.createElement('span');
+    title.className = 'card__title';
+    title.dataset.role = 'card-title';
+    title.title = 'Double-click to rename heading';
+    title.textContent = item.title || 'Untitled';
+    top.append(icon, title);
+  }
 
   if (item.pinned && item.type !== 'temp') {
     const pin = document.createElement('span');
@@ -314,7 +332,33 @@ export function bindCardListEvents(listEl, { onAction, onSaveNote }) {
     if (e.target.matches('.todo-row input[type="checkbox"]')) onAction('toggle-todo', card.dataset.id, { lineIndex: Number(e.target.dataset.lineIndex) });
     else if (e.target.matches('input[data-role="select-card"]')) onAction('toggle-select', card.dataset.id, { selected: e.target.checked });
   });
+  listEl.addEventListener('dblclick', (e) => {
+    const titleEl = e.target.closest('[data-role="card-title"]');
+    if (!titleEl) return;
+    const card = titleEl.closest('.card');
+    if (card?.dataset.id) onAction('rename-title', card.dataset.id);
+  });
+  listEl.addEventListener('focusout', (e) => {
+    if (!e.target.matches('input[data-role="title-input"]') || e.target.dataset.settled) return;
+    e.target.dataset.settled = '1';
+    const card = e.target.closest('.card');
+    if (card?.dataset.id) onAction('save-title', card.dataset.id, { title: e.target.value });
+  });
   listEl.addEventListener('keydown', (e) => {
+    if (e.target.matches('input[data-role="title-input"]')) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.target.dataset.settled = '1';
+        const card = e.target.closest('.card');
+        if (card?.dataset.id) onAction('save-title', card.dataset.id, { title: e.target.value });
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.target.dataset.settled = '1';
+        const card = e.target.closest('.card');
+        if (card?.dataset.id) onAction('cancel-title', card.dataset.id);
+      }
+      return;
+    }
     if (e.target.matches('input[data-role="tag-input"]') && e.key === 'Enter') {
       e.preventDefault();
       const card = e.target.closest('.card');

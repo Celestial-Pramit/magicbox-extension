@@ -23,7 +23,7 @@ const state = {
   items: [], trash: [], tab: 'all', activeTag: '', query: '', page: 1, chip: 'auto',
   folderStatus: 'checking', folderName: '', root: null, driveStatus: { status: 'none', name: '', handle: null },
   queue: { count: 0, bytes: 0 }, settings: { ...DEFAULT_SETTINGS }, dragActive: false, emptyTrashArmed: false,
-  revealedSecrets: new Map(), editingNoteId: null, editingNoteBody: '', tagInputId: null, selectedIds: new Set(),
+  revealedSecrets: new Map(), editingNoteId: null, editingNoteBody: '', editingTitleId: null, tagInputId: null, selectedIds: new Set(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -84,7 +84,8 @@ function renderList() {
   renderCards(els.cardList, {
     items: paged.slice, isTrash, connected: isConnected(), searchQuery: state.query,
     revealedSecrets: state.revealedSecrets, editingNoteId: state.editingNoteId,
-    editingNoteBody: state.editingNoteBody, tagInputId: state.tagInputId, selectedIds: state.selectedIds,
+    editingNoteBody: state.editingNoteBody, editingTitleId: state.editingTitleId,
+    tagInputId: state.tagInputId, selectedIds: state.selectedIds,
   });
   els.loadMoreWrap.hidden = !paged.hasMore;
   els.loadMoreBtn.textContent = `Load more (${paged.remaining} left)`;
@@ -252,6 +253,16 @@ async function handleCardAction(action, id, extra = {}) {
     } else if (action === 'toggle-todo' && row) {
       await updateItem(id, ({ meta, body }) => { const nb = toggleTodoLine(body, extra.lineIndex); return { meta: { ...meta }, body: nb, ...parseTodoItems(nb) }; });
       await reloadData();
+    } else if (action === 'rename-title' && row) {
+      state.editingTitleId = id; renderList();
+    } else if (action === 'cancel-title') {
+      state.editingTitleId = null; renderList();
+    } else if (action === 'save-title' && row) {
+      state.editingTitleId = null;
+      const clean = String(extra.title ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!clean || clean === row.title) return renderList();
+      await updateItem(id, ({ meta, body }) => ({ meta: { ...meta, title: clean }, body }), { touchUpdated: false, allowDisconnected: true });
+      await reloadData(); showToast('Heading updated');
     } else if (action === 'edit-note' && row) {
       if (state.editingNoteId === id) { state.editingNoteId = null; await flushActiveNoteEdit(); await reloadData(); }
       else { await flushActiveNoteEdit(); state.editingNoteBody = await bodyOf(row); state.editingNoteId = id; renderList(); }

@@ -209,7 +209,11 @@
   border: 1.5px solid var(--ink); color: var(--accent-ink, var(--ink));
   display: grid; place-items: center; flex-shrink: 0;
 }
-.card__title { flex: 1; min-width: 0; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card__title { flex: 1; min-width: 0; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
+.card__title-input {
+  flex: 1; min-width: 0; height: 24px; padding: 0 6px; font-weight: 700; font-size: var(--fs-base);
+  background: var(--paper); border: 2px solid var(--cobalt); border-radius: 6px; outline: none; color: var(--ink);
+}
 .card__pin-mark { color: var(--amber-lip); display: inline-flex; flex-shrink: 0; }
 .card__badge {
   font-size: var(--fs-xs); font-weight: 700; padding: 1px 6px; border-radius: var(--r-pill);
