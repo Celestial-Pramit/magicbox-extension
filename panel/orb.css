@@ -129,6 +129,24 @@
   text-overflow: ellipsis;
 }
 
+.mascot-byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mascot-byline__handle {
+  color: var(--cobalt-lip);
+  text-decoration: none;
+  font-weight: 700;
+}
+.mascot-byline__handle:hover { text-decoration: underline; }
+
 .orb-pending-dot {
   position: absolute;
   top: 0;
@@ -145,7 +163,8 @@
 
 /* Scroll-compact: shrink mascot neatly without jarring layout jump */
 body.is-scrolled .mascot-svg { transform: scale(0.76); margin: -6px -4px; }
-body.is-scrolled .mascot-bubble { display: none; }
+body.is-scrolled .mascot-bubble,
+body.is-scrolled .mascot-byline { display: none; }
 
 /* Mascot interactive states */
 .orb.has-pending .orb-pending-dot {

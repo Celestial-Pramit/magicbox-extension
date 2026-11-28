@@ -57,6 +57,11 @@ export function initOrb(container, scrollRoot = null, sentinel = null) {
           <span class="mascot-mood">Ready</span>
         </div>
         <span class="mascot-bubble">Local desk box · zero cloud tracking</span>
+        <div class="mascot-byline">
+          <span>by Pramit Datta</span>
+          <span aria-hidden="true">·</span>
+          <a class="mascot-byline__handle" href="https://github.com/Celestial-Pramit" target="_blank" rel="noopener noreferrer">@Celestial-Pramit</a>
+        </div>
       </div>
     </div>
   `;
