@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "MagicBox",
+  "version": "0.3.0",
+  "author": "Pramit Datta (@Celestial-Pramit)",
+  "homepage_url": "https://github.com/Celestial-Pramit/magicbox-extension",
+  "description": "Tactile local-first drop box side panel by Pramit Datta (@Celestial-Pramit) — saves links, notes, todos, playlists, Temp secrets, images & files as plain local files.",
+  "minimum_chrome_version": "122",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "unlimitedStorage",
+    "contextMenus",
+    "clipboardRead",
+    "clipboardWrite",
+    "alarms",
+    "tabs",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "MagicBox",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "side_panel": {
+    "default_path": "panel/panel.html"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "commands": {
+    "open-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Open MagicBox side panel"
+    },
+    "save-tab": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Save current tab to MagicBox"
+    }
+  }
+}

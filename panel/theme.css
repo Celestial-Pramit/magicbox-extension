@@ -1,0 +1,115 @@
+/* panel/theme.css — "Tactile Daylight & Physical Mechanics" design tokens & base rules. */
+:root {
+  /* Daylight paper & espresso ink palette */
+  --paper: #FAF7F0;
+  --parchment: #F3EFE5;
+  --surface: #FFFFFF;
+  --card: #FFFFFF;
+  --card-hover: #FFFDF8;
+  --ink: #1B1918;
+  --ink-soft: #44403C;
+  --muted: #57534E;
+  --unrecorded: #94A3B8;
+  --rule: #E2DDD2;
+
+  /* Semantic accents + physical 3D lip shades */
+  --canopy: #2D9D67;
+  --canopy-lip: #1D6B45;
+  --canopy-tint: #E7F6EE;
+
+  --cobalt: #3478F6;
+  --cobalt-lip: #2151AD;
+  --cobalt-tint: #EBF2FF;
+
+  --coral: #ED644A;
+  --coral-lip: #B83E20;
+  --coral-tint: #FFF0EC;
+
+  --amber: #F5B841;
+  --amber-lip: #B7791F;
+  --amber-tint: #FEF6E0;
+
+  --berry: #6D5BD0;
+  --berry-lip: #4C3B9E;
+  --berry-tint: #F1EEFD;
+
+  --slate: #64748B;
+  --slate-lip: #475569;
+  --slate-tint: #F1F5F9;
+
+  /* Typography (100% offline, zero external fonts) */
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+
+  /* Spacing, borders & physical radii */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --b-ink: 2px solid var(--ink);
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  /* Motion (transform & opacity only) */
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+  --dur-absorb: 400ms;
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  line-height: 1.38;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 2.5px solid var(--cobalt); outline-offset: 2px; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  background: var(--parchment);
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+.tnum { font-variant-numeric: tabular-nums; }
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.ic { width: 15px; height: 15px; display: block; flex-shrink: 0; }
+.ic--sm { width: 12px; height: 12px; }
+
+.panel-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: var(--sp-2) var(--sp-3) 0;
+  gap: 7px;
+}
+
+/* Pause all motion when hidden, animations disabled, or reduced-motion preferred (NFR-5). */
+body.no-anim .orb *, body.no-anim .card, body.no-anim .horizon-hero { animation: none !important; transition: none !important; }
+body.is-hidden .orb * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .orb *, .card, .horizon-hero { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,291 @@
+<!-- panel/panel.html — MagicBox "Tactile Daylight & Physical Mechanics" side panel (UI revision 2). -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MagicBox</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="orb.css">
+  <link rel="stylesheet" href="components.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="ic-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="ic-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></symbol>
+    <symbol id="ic-todo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="ic-playlist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+    <symbol id="ic-tabset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="ic-temp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></symbol>
+    <symbol id="ic-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></symbol>
+    <symbol id="ic-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="ic-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+    <symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+    <symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="ic-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+    <symbol id="ic-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+    <symbol id="ic-path" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+    <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ic-restore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="ic-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="ic-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  </svg>
+
+  <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-overlay__badge">
+      <svg class="ic"><use href="#ic-inbox"/></svg>
+    </div>
+    <p class="drop-overlay__label">Release to box it</p>
+    <p class="drop-overlay__sub">Saves straight to your local folder</p>
+  </div>
+
+  <div class="panel-shell">
+    <div id="banner-unsupported" class="banner banner--error" hidden>
+      <span>File System Access API is unavailable. Chromium 122+ is required.</span>
+    </div>
+
+    <div id="banner-reconnect" class="banner banner--warn" hidden>
+      <div class="banner__text">
+        <strong>Vault paused</strong>
+        <span>Captures are safe in your local queue.</span>
+      </div>
+      <div class="banner__actions">
+        <button id="reconnect-btn" type="button" class="btn btn--amber">Reconnect</button>
+        <button id="reconnect-pick-btn" type="button" class="btn btn--ghost">Change</button>
+      </div>
+    </div>
+
+    <div id="banner-missing" class="banner banner--error" hidden>
+      <div class="banner__text">
+        <strong>Folder missing</strong>
+        <span>Queue is safe. Pick your folder again.</span>
+      </div>
+      <div class="banner__actions">
+        <button id="missing-pick-btn" type="button" class="btn btn--ghost">Choose folder</button>
+      </div>
+    </div>
+
+    <header class="horizon-hero">
+      <div id="orb-container" class="orb-wrap" aria-hidden="true"></div>
+    </header>
+
+    <section id="onboarding-card" class="onboarding-card" hidden>
+      <h1 class="onboarding-card__title">Anchor MagicBox to a local folder</h1>
+      <p class="onboarding-card__body">Every drop becomes a plain file on your PC. Zero cloud tracking unless you send a file to Drive.</p>
+      <button id="pick-folder-btn" type="button" class="btn btn--primary">Choose MagicBox folder</button>
+      <p class="onboarding-card__tip">When Chromium asks, choose <strong>Allow on every visit</strong>.</p>
+    </section>
+
+    <section class="capture-mouth" aria-label="Capture input">
+      <div class="capture-mouth__top">
+        <textarea
+          id="capture-input"
+          class="capture-input"
+          rows="2"
+          placeholder="Drop a link, note, todo, or file…"
+          aria-label="Capture text, URL, todo, secret, or pasted image"
+        ></textarea>
+        <button id="save-btn" type="button" class="capture-mouth__save" title="Store (Enter)">Store</button>
+      </div>
+      <div class="capture-mouth__rail">
+        <div class="chip-row" role="group" aria-label="Item type override">
+          <button type="button" class="chip is-active" data-chip="auto">Auto</button>
+          <button type="button" class="chip" data-chip="link">Link</button>
+          <button type="button" class="chip" data-chip="note">Note</button>
+          <button type="button" class="chip" data-chip="todo">Todo</button>
+          <button type="button" class="chip" data-chip="playlist" title="YouTube Playlist">List</button>
+          <button type="button" class="chip" data-chip="temp">Temp</button>
+        </div>
+        <div class="capsule__tools">
+          <button id="temp-toggle-btn" type="button" class="micro-icon-btn" title="Expiring Temp timers" aria-label="Expiring Temp timers">
+            <svg class="ic"><use href="#ic-temp"/></svg>
+          </button>
+          <button id="save-tabs-btn" type="button" class="micro-icon-btn" title="Save all open tabs in this window" aria-label="Save all open tabs">
+            <svg class="ic"><use href="#ic-tabset"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="temp-ttl-row" class="temp-bar" hidden role="group" aria-label="Save input as expiring Temp secret">
+        <div class="temp-bar__row">
+          <span class="temp-bar__label">Self-destruct:</span>
+          <button type="button" class="chip chip--temp" data-ttl="5">5m</button>
+          <button type="button" class="chip chip--temp" data-ttl="20">20m</button>
+          <button type="button" class="chip chip--temp" data-ttl="60">1h</button>
+          <button type="button" class="chip chip--temp" data-ttl="1440">1d</button>
+        </div>
+        <div id="temp-notice" class="temp-hint" hidden>
+          <span>Temp is convenience storage in plain text, not a password manager.</span>
+          <button id="temp-notice-dismiss" type="button" class="temp-hint__dismiss" aria-label="Dismiss Temp notice">
+            <svg class="ic ic--sm"><use href="#ic-close"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="search-section">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="ic search-icon"><use href="#ic-search"/></svg>
+          <input id="search-input" class="search-input" type="text" placeholder="Search vault…" aria-label="Search saved items" autocomplete="off">
+          <kbd id="search-kbd" class="search-kbd">/</kbd>
+          <button id="search-clear" type="button" class="search-clear" hidden aria-label="Clear search">
+            <svg class="ic ic--sm"><use href="#ic-close"/></svg>
+          </button>
+        </div>
+        <div class="search-utils" role="group" aria-label="Quick filters">
+          <button type="button" class="tab micro-icon-btn" role="tab" aria-selected="false" data-tab="playlists" title="Playlists" aria-label="Playlists">
+            <svg class="ic"><use href="#ic-playlist"/></svg>
+          </button>
+          <button type="button" class="tab micro-icon-btn" role="tab" aria-selected="false" data-tab="pinned" title="Pinned" aria-label="Pinned">
+            <svg class="ic"><use href="#ic-pin"/></svg>
+          </button>
+          <button type="button" class="tab micro-icon-btn" role="tab" aria-selected="false" data-tab="trash" title="Trash" aria-label="Trash">
+            <svg class="ic"><use href="#ic-trash"/></svg>
+          </button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Filter items">
+        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="all">All</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="links">Links</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="notes">Notes</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="todos">Todos</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="files">Files</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="temp">Temp</button>
+      </nav>
+      <div id="tag-filter-bar" class="tag-filter-bar" hidden></div>
+    </section>
+
+    <div id="bulk-bar" class="bulk-bar" hidden>
+      <span id="bulk-count">0 selected</span>
+      <div class="banner__actions">
+        <button id="bulk-drive-btn" type="button" class="btn btn--cyan">
+          <svg class="ic ic--sm"><use href="#ic-drive"/></svg> Send to Drive
+        </button>
+        <button id="bulk-clear-btn" type="button" class="btn btn--ghost">Clear</button>
+      </div>
+    </div>
+
+    <div id="trash-toolbar" class="trash-toolbar" hidden>
+      <span class="trash-toolbar__hint">Auto-purges after 30 days.</span>
+      <button id="empty-trash-btn" type="button" class="btn btn--danger">Empty trash</button>
+    </div>
+
+    <main id="list-scroll" class="list-scroll">
+      <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
+      <div id="card-list" class="card-list" role="list"></div>
+      <div id="load-more-wrap" class="load-more-wrap" hidden>
+        <button id="load-more-btn" type="button" class="btn btn--ghost">Load more</button>
+      </div>
+    </main>
+
+    <div id="toast-container" class="toast-slot" aria-live="polite"></div>
+
+    <footer class="panel-footer">
+      <span id="footer-queue" class="footer-stat tnum">0 items</span>
+      <span id="footer-folder" class="footer-folder">
+        <span class="status-dot"></span>
+        <span id="footer-folder-label">No folder</span>
+      </span>
+      <button id="settings-btn" type="button" class="icon-btn" title="Settings" aria-label="Open settings">
+        <svg class="ic"><use href="#ic-gear"/></svg>
+      </button>
+    </footer>
+  </div>
+
+  <datalist id="tag-suggestions"></datalist>
+
+  <dialog id="confirm-dialog" class="settings-dialog" aria-labelledby="confirm-title">
+    <div class="settings-panel">
+      <h2 id="confirm-title" class="confirm-title">Open many tabs?</h2>
+      <p id="confirm-message" class="settings-hint"></p>
+      <div class="settings-row">
+        <button id="confirm-cancel" type="button" class="btn btn--ghost">Cancel</button>
+        <button id="confirm-ok" type="button" class="btn btn--primary">Open all</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-panel">
+      <div class="settings-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="settings-close" type="button" class="icon-btn" aria-label="Close settings">
+          <svg class="ic"><use href="#ic-close"/></svg>
+        </button>
+      </div>
+
+      <div class="privacy-badge">
+        <svg class="ic ic--sm"><use href="#ic-lock"/></svg>
+        <span>Local-First · Private by Default</span>
+      </div>
+
+      <section class="settings-section">
+        <h3 class="settings-section__title">Storage</h3>
+        <div class="settings-row">
+          <span id="settings-folder-name" class="mono-pill">Not set</span>
+          <button id="settings-change-folder" type="button" class="btn btn--ghost">Change folder</button>
+        </div>
+        <p class="settings-hint">Changing the folder does not move existing files.</p>
+        <div class="settings-row">
+          <label for="setting-queue-cap">Offline queue cap (MB)</label>
+          <input id="setting-queue-cap" class="settings-number tnum" type="number" min="50" max="5000" step="50">
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-section__title">Google Drive</h3>
+        <div class="settings-row">
+          <span id="settings-drive-name" class="mono-pill">Not set</span>
+          <div class="banner__actions">
+            <button id="settings-reconnect-drive" type="button" class="btn btn--amber" hidden>Reconnect</button>
+            <button id="settings-pick-drive" type="button" class="btn btn--ghost">Choose Drive</button>
+          </div>
+        </div>
+        <p class="settings-hint">Mark folder <strong>Available offline</strong> in Drive for desktop.</p>
+        <label class="toggle-row">
+          <span>Auto-send dropped files &amp; images</span>
+          <input id="setting-auto-drive" class="toggle-switch" type="checkbox" role="switch">
+        </label>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-section__title">Behavior</h3>
+        <label class="toggle-row">
+          <span>Mascot &amp; tactile animations</span>
+          <input id="setting-animations" class="toggle-switch" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row">
+          <span>Deduplicate saved URLs</span>
+          <input id="setting-dedupe" class="toggle-switch" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row">
+          <span>Clear clipboard 30s after Temp copy</span>
+          <input id="setting-clip-clear" class="toggle-switch" type="checkbox" role="switch">
+        </label>
+        <p class="settings-hint">Windows Clipboard History (Win+V) may still retain a copy.</p>
+      </section>
+
+      <section class="settings-section settings-section--danger">
+        <h3 class="settings-section__title">Recovery</h3>
+        <div class="settings-row">
+          <button id="rescan-folder-btn" type="button" class="btn btn--ghost">Rescan folder</button>
+          <button id="rebuild-index-btn" type="button" class="btn btn--danger">Rebuild index</button>
+        </div>
+        <p class="settings-hint">Reads disk files + <code>_meta/binary-meta.json</code>.</p>
+      </section>
+
+      <footer class="settings-about">
+        <span><strong>MagicBox</strong> v0.3.0 · by <strong>Pramit Datta</strong> (Celestial Orion)</span>
+        <a class="settings-about__link" href="https://github.com/Celestial-Pramit/magicbox-extension" target="_blank" rel="noopener noreferrer">@Celestial-Pramit</a>
+      </footer>
+    </div>
+  </dialog>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

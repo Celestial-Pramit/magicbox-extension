@@ -1,0 +1,222 @@
+/* panel/orb.css — Tactile MagicBox Mascot Vessel, speech bubble & dashed paper drop-chute.
+   Performance budget: <= 2 idle animating GPU layers (transform & opacity only, zero blur). */
+
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes mascot-squish {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(1.09, 0.86) translateY(3px); }
+  70% { transform: scale(0.96, 1.05) translateY(-2px); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes lid-chomp {
+  0% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-7px) rotate(-12deg); }
+  65% { transform: translateY(1px) rotate(2deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+@keyframes pending-pop {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.16); opacity: 0.78; }
+}
+
+.horizon-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+  padding: 2px 2px 0;
+  transition: transform var(--dur-med) var(--ease-snap);
+}
+
+.orb-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+/* Tactile Mascot Row */
+.orb {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mascot-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mascot-svg {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  overflow: visible;
+  transform-origin: center bottom;
+  will-change: transform;
+  transition: transform var(--dur-fast) var(--ease-snap);
+}
+
+.mascot-body-grp {
+  transform-origin: 32px 46px;
+  animation: mascot-bob 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mascot-lid {
+  transform-origin: 14px 21px;
+  transition: transform var(--dur-fast) var(--ease-snap);
+  will-change: transform;
+}
+
+.mascot-eyes--warn { opacity: 0; transition: opacity var(--dur-fast) ease; }
+.mascot-eyes--ok { opacity: 1; transition: opacity var(--dur-fast) ease; }
+
+.mascot-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mascot-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.mascot-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.mascot-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--ink);
+  background: var(--canopy-tint);
+  color: var(--canopy-lip);
+  white-space: nowrap;
+}
+
+.mascot-bubble {
+  position: relative;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.orb-pending-dot {
+  position: absolute;
+  top: 0;
+  left: 40px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 2px solid var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) ease;
+}
+
+/* Scroll-compact: shrink mascot neatly without jarring layout jump */
+body.is-scrolled .mascot-svg { transform: scale(0.76); margin: -6px -4px; }
+body.is-scrolled .mascot-bubble { display: none; }
+
+/* Mascot interactive states */
+.orb.has-pending .orb-pending-dot {
+  opacity: 1;
+  animation: pending-pop 1.8s ease-in-out infinite;
+}
+
+.orb.orb--drag .mascot-lid {
+  transform: translateY(-7px) rotate(-22deg);
+}
+.orb.orb--drag .mascot-mood {
+  background: var(--cobalt-tint);
+  color: var(--cobalt-lip);
+}
+
+.orb.orb--absorbing .mascot-body-grp {
+  animation: mascot-squish var(--dur-absorb) var(--ease-snap) 1;
+}
+.orb.orb--absorbing .mascot-lid {
+  animation: lid-chomp var(--dur-absorb) var(--ease-snap) 1;
+}
+
+.orb.orb--warning .mascot-eyes--ok { opacity: 0; }
+.orb.orb--warning .mascot-eyes--warn { opacity: 1; }
+.orb.orb--warning .mascot-mood {
+  background: var(--amber-tint);
+  color: var(--ink);
+}
+.orb.orb--warning .mascot-bubble {
+  color: var(--coral-lip);
+}
+
+/* Whole-panel drag-hover overlay: honest dashed paper drop-chute (zero blur) */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  margin: var(--sp-2);
+  pointer-events: none;
+  background: rgba(250, 247, 240, 0.96);
+  border: 3px dashed var(--ink);
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.drop-overlay__badge {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-lg);
+  background: var(--canopy);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 5px 0 0 var(--canopy-lip);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.drop-overlay__badge .ic { width: 32px; height: 32px; stroke-width: 2.4; }
+.drop-overlay__label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.drop-overlay__sub {
+  margin: -4px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
