@@ -263,7 +263,10 @@ export async function updateItem(id, mutator, { touchUpdated = true, allowDiscon
       const next = await mutator({ meta: { ...curMeta }, body: parsed.body, row });
       if (touchUpdated) next.meta.updated = nowIso();
       await writeText(root, row.path, serializeFrontmatter(next.meta, next.body ?? ''));
-      const updatedRow = buildIndexRow({ ...next.meta, normalizedUrl: row.normalizedUrl }, row.path, next.body ?? '');
+      const updatedRow = buildIndexRow({
+        ...next.meta,
+        normalizedUrl: next.meta.normalizedUrl !== undefined ? next.meta.normalizedUrl : row.normalizedUrl,
+      }, row.path, next.body ?? '');
       await indexPut(updatedRow);
       return updatedRow;
     }

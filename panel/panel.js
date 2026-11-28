@@ -6,7 +6,7 @@ import { deleteTempItem, extendTempExpiry, filterNonExpired, purgeExpiredItems, 
 import { collectAllTags, filterByTab, filterByTag, loadIndex, paginate, readItemBody, searchItems } from '../core/index.js';
 import { resetBinaryMetaCache } from '../core/meta.js';
 import { getFile, getRoot, hasFileSystemAccess, permissionState, pickRoot, purgeOldTrash, readTrash, requestRootPermission, verifyRootExists } from '../core/storage.js';
-import { formatBytes, nowIso, shortErrorMessage } from '../core/util.js';
+import { formatBytes, normalizeUrl, nowIso, shortErrorMessage } from '../core/util.js';
 import { captureItem, deleteItem, deleteTrashForever, emptyAllTrash, flush, getQueueStats, restoreItem, updateItem } from '../core/writer.js';
 import { bindCardListEvents, flushActiveNoteEdit, renderCards, tickCountdowns } from './ui/cards.js';
 import { extractPastedImage, initDropzone } from './ui/dropzone.js';
@@ -23,7 +23,7 @@ const state = {
   items: [], trash: [], tab: 'all', activeTag: '', query: '', page: 1, chip: 'auto',
   folderStatus: 'checking', folderName: '', root: null, driveStatus: { status: 'none', name: '', handle: null },
   queue: { count: 0, bytes: 0 }, settings: { ...DEFAULT_SETTINGS }, dragActive: false, emptyTrashArmed: false,
-  revealedSecrets: new Map(), editingNoteId: null, editingNoteBody: '', editingTitleId: null, tagInputId: null, selectedIds: new Set(),
+  revealedSecrets: new Map(), editingItem: null, tagInputId: null, selectedIds: new Set(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -83,8 +83,7 @@ function renderList() {
   const paged = paginate(searchItems(base, state.query), state.page, 100);
   renderCards(els.cardList, {
     items: paged.slice, isTrash, connected: isConnected(), searchQuery: state.query,
-    revealedSecrets: state.revealedSecrets, editingNoteId: state.editingNoteId,
-    editingNoteBody: state.editingNoteBody, editingTitleId: state.editingTitleId,
+    revealedSecrets: state.revealedSecrets, editingItem: state.editingItem,
     tagInputId: state.tagInputId, selectedIds: state.selectedIds,
   });
   els.loadMoreWrap.hidden = !paged.hasMore;
@@ -253,19 +252,41 @@ async function handleCardAction(action, id, extra = {}) {
     } else if (action === 'toggle-todo' && row) {
       await updateItem(id, ({ meta, body }) => { const nb = toggleTodoLine(body, extra.lineIndex); return { meta: { ...meta }, body: nb, ...parseTodoItems(nb) }; });
       await reloadData();
-    } else if (action === 'rename-title' && row) {
-      state.editingTitleId = id; renderList();
-    } else if (action === 'cancel-title') {
-      state.editingTitleId = null; renderList();
-    } else if (action === 'save-title' && row) {
-      state.editingTitleId = null;
-      const clean = String(extra.title ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
-      if (!clean || clean === row.title) return renderList();
-      await updateItem(id, ({ meta, body }) => ({ meta: { ...meta, title: clean }, body }), { touchUpdated: false, allowDisconnected: true });
-      await reloadData(); showToast('Heading updated');
-    } else if (action === 'edit-note' && row) {
-      if (state.editingNoteId === id) { state.editingNoteId = null; await flushActiveNoteEdit(); await reloadData(); }
-      else { await flushActiveNoteEdit(); state.editingNoteBody = await bodyOf(row); state.editingNoteId = id; renderList(); }
+    } else if ((action === 'edit-item' || action === 'edit-title' || action === 'edit-body') && row) {
+      if (state.editingItem?.id === id && action === 'edit-item') { state.editingItem = null; renderList(); }
+      else {
+        const isBin = row.type === 'file' || row.type === 'image';
+        let body = isBin ? '' : await bodyOf(row);
+        if (row.type === 'link') body = row.source || body || '';
+        else if (row.type === 'playlist') body = String(body || '').split(/\r?\n/).slice(1).join('\n');
+        state.editingItem = { id, title: row.title || '', body, focusField: action === 'edit-body' ? 'body' : 'title' };
+        renderList();
+      }
+    } else if (action === 'cancel-edit') {
+      state.editingItem = null; renderList();
+    } else if (action === 'save-edit' && row) {
+      const cleanTitle = String(extra.title ?? '').replace(/\s+/g, ' ').trim().slice(0, 120) || row.title || 'Untitled';
+      const rawBody = extra.body !== undefined ? String(extra.body) : null;
+      state.editingItem = null;
+      await updateItem(id, ({ meta, body }) => {
+        const nextMeta = { ...meta, title: cleanTitle };
+        let nextBody = rawBody !== null ? rawBody : body;
+        if (row.type === 'link' && rawBody !== null) {
+          const t = rawBody.trim();
+          const url = /^www\./i.test(t) ? `https://${t}` : t;
+          nextMeta.source = url;
+          nextMeta.normalizedUrl = normalizeUrl(url);
+          nextBody = url;
+        } else if (row.type === 'playlist' && rawBody !== null) {
+          const urls = rawBody.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          nextBody = [cleanTitle, ...urls].join('\n');
+        } else if (row.type === 'tabset' && rawBody !== null) {
+          nextBody = rawBody.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('\n');
+        }
+        return { meta: nextMeta, body: nextBody };
+      }, { touchUpdated: false, allowDisconnected: true });
+      if (row.type === 'temp' && rawBody !== null && state.revealedSecrets.has(id)) state.revealedSecrets.set(id, rawBody);
+      await reloadData(); showToast('Saved changes');
     } else if (action === 'toggle-pin' && row) {
       await updateItem(id, ({ meta, body }) => ({ meta: { ...meta, pinned: !meta.pinned }, body }), { touchUpdated: false }); await reloadData();
     } else if (action === 'show-tag' && row) {
@@ -359,19 +380,12 @@ function wireEvents() {
     if (e.key === '/' && !inField && !els.settingsDialog.open) { e.preventDefault(); els.searchInput.focus(); }
     else if (e.key === 'Escape') {
       if (els.settingsDialog.open) els.settingsDialog.close();
-      else if (state.editingNoteId) flushActiveNoteEdit().then(() => { state.editingNoteId = null; renderList(); });
+      else if (state.editingItem) { state.editingItem = null; renderList(); }
       else if (state.query || document.activeElement === els.searchInput) { els.searchInput.value = ''; applySearch(''); els.searchInput.blur(); }
     }
   });
 
-  bindCardListEvents(els.cardList, {
-    onAction: handleCardAction,
-    onSaveNote: async (id, body) => {
-      await updateItem(id, ({ meta }) => ({ meta, body }));
-      state.editingNoteBody = body; state.items = await loadIndex();
-      if (state.editingNoteId !== id) { updateChrome(); renderList(); }
-    },
-  });
+  bindCardListEvents(els.cardList, { onAction: handleCardAction });
   initDropzone({
     overlayEl: els.dropOverlay, onItems: saveCaptures,
     onEmpty: () => showToast('Nothing to store', { type: 'warn' }),

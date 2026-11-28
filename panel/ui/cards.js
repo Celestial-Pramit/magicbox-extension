@@ -1,10 +1,7 @@
-// panel/ui/cards.js — Calm scannable cards using SVG sprite <use>, reserved metadata-row actions, and tabular countdowns.
+// panel/ui/cards.js — Tactile index cards with unified dynamic inline editor (heading + content) & SVG sprite icons.
 
 import { formatCountdown } from '../../core/expiry.js';
 import { formatBytes, relativeTime } from '../../core/util.js';
-
-let activeEditor = null;
-let saveNoteCb = null;
 
 function svgIcon(id, small = false) {
   return `<svg class="ic${small ? ' ic--sm' : ''}"><use href="#ic-${id}"/></svg>`;
@@ -24,10 +21,7 @@ function makeIconBtn(iconId, action, title, { disabled = false, danger = false, 
 }
 
 export async function flushActiveNoteEdit() {
-  if (!activeEditor) return;
-  const ed = activeEditor;
-  if (ed.timer) { clearTimeout(ed.timer); ed.timer = null; }
-  if (ed.dirty && saveNoteCb) { ed.dirty = false; await saveNoteCb(ed.id, ed.textarea.value); }
+  // Explicit Save/Cancel in the unified edit tray handles commits; kept exported for panel lifecycle hooks.
 }
 
 export function tickCountdowns(listEl, onExpired) {
@@ -98,21 +92,25 @@ function buildActions(item, { connected, revealedSecrets }) {
   const actions = document.createElement('div');
   actions.className = 'card__actions';
   const hint = 'Reconnect folder first';
+  const isBinary = item.type === 'file' || item.type === 'image';
+  const editLabel = isBinary ? 'Edit heading' : 'Edit heading & content';
+
   if (item.type === 'temp') {
     const revealed = revealedSecrets?.has(item.id);
     actions.append(
       makeIconBtn('eye', 'toggle-reveal', revealed ? 'Hide secret' : 'Reveal secret', { disabled: !connected && !item.pending }),
       makeIconBtn('copy', 'copy', 'Copy secret'),
-      makeIconBtn('edit', 'rename-title', 'Rename heading', { disabled: !connected && !item.pending }),
+      makeIconBtn('edit', 'edit-item', editLabel, { disabled: !connected && !item.pending }),
       makeIconBtn('', 'extend-temp', 'Extend +20m', { disabled: !connected && !item.pending, text: '+20m' }),
       makeIconBtn('trash', 'delete', !connected ? hint : 'Delete permanently', { disabled: !connected, danger: true })
     );
     return actions;
   }
+
   const needFolderOpen = item.type !== 'link';
   actions.append(
-    makeIconBtn('copy', 'copy', item.type === 'file' || item.type === 'image' ? 'Copy path' : 'Copy'),
-    makeIconBtn('edit', 'rename-title', 'Rename heading', { disabled: !connected && !item.pending })
+    makeIconBtn('copy', 'copy', isBinary ? 'Copy path' : 'Copy'),
+    makeIconBtn('edit', 'edit-item', editLabel, { disabled: !connected && !item.pending })
   );
   if (item.type !== 'todo') actions.append(makeIconBtn('open', 'open', needFolderOpen && !connected ? hint : 'Open', { disabled: needFolderOpen && (!connected || item.pending) }));
   actions.append(
@@ -125,11 +123,94 @@ function buildActions(item, { connected, revealedSecrets }) {
   return actions;
 }
 
+const BODY_META = {
+  link: { label: 'URL', singleLine: true, mono: true, placeholder: 'https://…' },
+  note: { label: 'Content', singleLine: false, mono: false, rows: 3, placeholder: 'Write note…' },
+  todo: { label: 'Checklist (- [ ] / - [x])', singleLine: false, mono: true, rows: 3, placeholder: '- [ ] Task item' },
+  playlist: { label: 'YouTube URLs (one per line)', singleLine: false, mono: true, rows: 3, placeholder: 'https://youtube.com/…' },
+  tabset: { label: 'Tab URLs (one per line)', singleLine: false, mono: true, rows: 3, placeholder: 'https://…' },
+  temp: { label: 'Secret value', singleLine: false, mono: true, rows: 2, placeholder: 'Secret…' },
+};
+
+function buildEditTray(item, editingItem) {
+  const tray = document.createElement('div');
+  tray.className = 'card-editor-tray';
+  tray.dataset.role = 'edit-tray';
+
+  const titleField = document.createElement('label');
+  titleField.className = 'editor-field';
+  const titleLbl = document.createElement('span');
+  titleLbl.className = 'editor-field__label';
+  titleLbl.textContent = 'Heading';
+  const titleInput = document.createElement('input');
+  titleInput.type = 'text';
+  titleInput.className = 'editor-input';
+  titleInput.maxLength = 120;
+  titleInput.value = editingItem.title ?? item.title ?? '';
+  titleInput.placeholder = 'Enter heading title…';
+  titleInput.dataset.field = 'title';
+  titleField.append(titleLbl, titleInput);
+  tray.appendChild(titleField);
+
+  let bodyControl = null;
+  const spec = BODY_META[item.type];
+  if (spec) {
+    const bodyField = document.createElement('label');
+    bodyField.className = 'editor-field';
+    const bodyLbl = document.createElement('span');
+    bodyLbl.className = 'editor-field__label';
+    bodyLbl.textContent = spec.label;
+    if (spec.singleLine) {
+      bodyControl = document.createElement('input');
+      bodyControl.type = 'text';
+      bodyControl.className = `editor-input${spec.mono ? ' editor-input--mono' : ''}`;
+    } else {
+      bodyControl = document.createElement('textarea');
+      bodyControl.rows = spec.rows || 3;
+      bodyControl.className = `editor-textarea${spec.mono ? ' editor-textarea--mono' : ''}`;
+    }
+    bodyControl.value = editingItem.body ?? '';
+    bodyControl.placeholder = spec.placeholder;
+    bodyControl.dataset.field = 'body';
+    bodyField.append(bodyLbl, bodyControl);
+    tray.appendChild(bodyField);
+  } else {
+    const pill = document.createElement('div');
+    pill.className = 'editor-file-pill';
+    const info = [item.originalName || item.path, item.size != null ? formatBytes(item.size) : ''].filter(Boolean).join(' · ');
+    pill.textContent = `File on disk (unchanged): ${info}`;
+    tray.appendChild(pill);
+  }
+
+  const footer = document.createElement('div');
+  footer.className = 'editor-actions';
+  const hint = document.createElement('span');
+  hint.className = 'editor-hint';
+  hint.textContent = spec && !spec.singleLine ? 'Ctrl+Enter save · Esc cancel' : 'Enter save · Esc cancel';
+  const btns = document.createElement('div');
+  btns.className = 'editor-actions__btns';
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button'; cancelBtn.className = 'btn btn--ghost'; cancelBtn.dataset.action = 'cancel-edit'; cancelBtn.textContent = 'Cancel';
+  const saveBtn = document.createElement('button');
+  saveBtn.type = 'button'; saveBtn.className = 'btn btn--primary'; saveBtn.dataset.action = 'save-edit'; saveBtn.textContent = 'Save';
+  btns.append(cancelBtn, saveBtn);
+  footer.append(hint, btns);
+  tray.appendChild(footer);
+
+  queueMicrotask(() => {
+    const focusEl = editingItem.focusField === 'body' && bodyControl ? bodyControl : titleInput;
+    focusEl.focus();
+    if (focusEl === titleInput) focusEl.select();
+  });
+  return tray;
+}
+
 function buildNormalCard(item, opts) {
-  const { connected, revealedSecrets, editingNoteId, editingNoteBody, editingTitleId, tagInputId, selectedIds } = opts;
+  const { connected, revealedSecrets, editingItem, tagInputId, selectedIds } = opts;
+  const isEditing = editingItem?.id === item.id;
   const isSelected = Boolean(selectedIds?.has(item.id));
   const card = document.createElement('article');
-  card.className = `card card--${item.type || 'note'}${isSelected ? ' is-selected' : ''}${item.pending ? ' is-pending' : ''}${item.error ? ' is-failed' : ''}`;
+  card.className = `card card--${item.type || 'note'}${isSelected ? ' is-selected' : ''}${isEditing ? ' is-editing' : ''}${item.pending ? ' is-pending' : ''}${item.error ? ' is-failed' : ''}`;
   card.setAttribute('role', 'listitem');
   card.tabIndex = 0;
   card.dataset.id = item.id;
@@ -145,31 +226,16 @@ function buildNormalCard(item, opts) {
   const icon = document.createElement('span');
   icon.className = 'card__icon';
   icon.innerHTML = svgIcon(item.type || 'note');
-  if (editingTitleId === item.id) {
-    const inp = document.createElement('input');
-    inp.type = 'text';
-    inp.className = 'card__title-input';
-    inp.value = item.title || '';
-    inp.maxLength = 120;
-    inp.placeholder = 'Enter heading title…';
-    inp.dataset.role = 'title-input';
-    inp.setAttribute('aria-label', 'Edit heading title');
-    top.append(icon, inp);
-    queueMicrotask(() => { inp.focus(); inp.select(); });
-  } else {
-    const title = document.createElement('span');
-    title.className = 'card__title';
-    title.dataset.role = 'card-title';
-    title.title = 'Double-click to rename heading';
-    title.textContent = item.title || 'Untitled';
-    top.append(icon, title);
-  }
+  const title = document.createElement('span');
+  title.className = 'card__title';
+  title.dataset.role = 'card-title';
+  title.title = 'Double-click to edit';
+  title.textContent = item.title || 'Untitled';
+  top.append(icon, title);
 
   if (item.pinned && item.type !== 'temp') {
     const pin = document.createElement('span');
-    pin.className = 'card__pin-mark';
-    pin.title = 'Pinned';
-    pin.innerHTML = svgIcon('pin', true);
+    pin.className = 'card__pin-mark'; pin.title = 'Pinned'; pin.innerHTML = svgIcon('pin', true);
     top.appendChild(pin);
   }
   if (item.drive && item.type !== 'temp') {
@@ -202,64 +268,48 @@ function buildNormalCard(item, opts) {
   top.appendChild(time);
   card.appendChild(top);
 
-  const actions = buildActions(item, opts);
-
-  if (item.type === 'todo' && Array.isArray(item.todoItems) && item.todoItems.length) {
-    const list = document.createElement('div');
-    list.className = 'todo-list';
-    for (const todo of item.todoItems) {
-      const lbl = document.createElement('label');
-      lbl.className = `todo-row${todo.checked ? ' is-done' : ''}`;
-      const cb = document.createElement('input');
-      cb.type = 'checkbox'; cb.checked = Boolean(todo.checked); cb.disabled = !connected;
-      cb.dataset.lineIndex = String(todo.lineIndex);
-      const span = document.createElement('span'); span.textContent = todo.text;
-      lbl.append(cb, span); list.appendChild(lbl);
-    }
-    card.appendChild(list);
-    const metaRow = document.createElement('div');
-    metaRow.className = 'card__meta-row';
-    const doneNote = document.createElement('span');
-    doneNote.className = 'card__preview';
-    const doneCount = item.todoDone || 0;
-    const totalCount = item.todoTotal || item.todoItems.length;
-    doneNote.textContent = doneCount === totalCount ? 'All tasks complete' : `${doneCount} of ${totalCount} complete`;
-    metaRow.append(doneNote, actions);
-    card.appendChild(metaRow);
-  } else if (item.type === 'note' && editingNoteId === item.id) {
-    const ta = document.createElement('textarea');
-    ta.className = 'card__editor'; ta.value = editingNoteBody ?? '';
-    card.appendChild(ta);
-    const edState = { id: item.id, textarea: ta, dirty: false, timer: null };
-    activeEditor = edState;
-    ta.addEventListener('input', () => {
-      edState.dirty = true;
-      if (edState.timer) clearTimeout(edState.timer);
-      edState.timer = setTimeout(() => { flushActiveNoteEdit().catch(() => {}); }, 600);
-    });
-    ta.addEventListener('blur', () => { flushActiveNoteEdit().catch(() => {}); });
-    queueMicrotask(() => ta.focus());
-    const metaRow = document.createElement('div');
-    metaRow.className = 'card__meta-row';
-    const editHint = document.createElement('span');
-    editHint.className = 'card__preview'; editHint.textContent = 'Auto-saves on blur · Esc to close';
-    metaRow.append(editHint, actions);
-    card.appendChild(metaRow);
+  if (isEditing) {
+    card.appendChild(buildEditTray(item, editingItem));
   } else {
-    const metaRow = document.createElement('div');
-    metaRow.className = 'card__meta-row';
-    const preview = document.createElement('div');
-    const isTemp = item.type === 'temp';
-    const revealed = isTemp && revealedSecrets?.has(item.id);
-    const isMono = ['link', 'file', 'image', 'tabset', 'playlist'].includes(item.type);
-    preview.className = isTemp ? (revealed ? 'card__preview--secret' : 'card__preview card__preview--mono') : `card__preview${isMono ? ' card__preview--mono' : ''}`;
-    if (isTemp) preview.textContent = revealed ? revealedSecrets.get(item.id) : '••••••••';
-    else if (item.type === 'file' || item.type === 'image') {
-      preview.textContent = [item.size != null ? formatBytes(item.size) : '', item.source || item.path].filter(Boolean).join(' · ');
-    } else preview.textContent = item.preview || item.source || item.path || '';
-    if (item.type === 'note' && connected && !item.pending) preview.dataset.action = 'edit-note';
-    metaRow.append(preview, actions);
-    card.appendChild(metaRow);
+    const actions = buildActions(item, opts);
+    if (item.type === 'todo' && Array.isArray(item.todoItems) && item.todoItems.length) {
+      const list = document.createElement('div');
+      list.className = 'todo-list';
+      for (const todo of item.todoItems) {
+        const lbl = document.createElement('label');
+        lbl.className = `todo-row${todo.checked ? ' is-done' : ''}`;
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = Boolean(todo.checked); cb.disabled = !connected;
+        cb.dataset.lineIndex = String(todo.lineIndex);
+        const span = document.createElement('span'); span.textContent = todo.text;
+        lbl.append(cb, span); list.appendChild(lbl);
+      }
+      card.appendChild(list);
+      const metaRow = document.createElement('div');
+      metaRow.className = 'card__meta-row';
+      const doneNote = document.createElement('span');
+      doneNote.className = 'card__preview';
+      const doneCount = item.todoDone || 0;
+      const totalCount = item.todoTotal || item.todoItems.length;
+      doneNote.textContent = doneCount === totalCount ? 'All tasks complete' : `${doneCount} of ${totalCount} complete`;
+      metaRow.append(doneNote, actions);
+      card.appendChild(metaRow);
+    } else {
+      const metaRow = document.createElement('div');
+      metaRow.className = 'card__meta-row';
+      const preview = document.createElement('div');
+      const isTemp = item.type === 'temp';
+      const revealed = isTemp && revealedSecrets?.has(item.id);
+      const isMono = ['link', 'file', 'image', 'tabset', 'playlist'].includes(item.type);
+      preview.className = isTemp ? (revealed ? 'card__preview--secret' : 'card__preview card__preview--mono') : `card__preview${isMono ? ' card__preview--mono' : ''}`;
+      if (isTemp) preview.textContent = revealed ? revealedSecrets.get(item.id) : '••••••••';
+      else if (item.type === 'file' || item.type === 'image') {
+        preview.textContent = [item.size != null ? formatBytes(item.size) : '', item.source || item.path].filter(Boolean).join(' · ');
+      } else preview.textContent = item.preview || item.source || item.path || '';
+      if (item.type === 'note' && (connected || item.pending)) preview.dataset.action = 'edit-body';
+      metaRow.append(preview, actions);
+      card.appendChild(metaRow);
+    }
   }
 
   if (item.error || item.pending) {
@@ -308,7 +358,6 @@ function buildTrashCard(record, connected) {
 }
 
 export function renderCards(listEl, opts) {
-  activeEditor = null;
   listEl.innerHTML = '';
   if (!opts.items.length) return renderEmpty(listEl, opts);
   const frag = document.createDocumentFragment();
@@ -318,13 +367,27 @@ export function renderCards(listEl, opts) {
   listEl.appendChild(frag);
 }
 
-export function bindCardListEvents(listEl, { onAction, onSaveNote }) {
-  saveNoteCb = onSaveNote;
+function readTrayValues(card) {
+  const title = card.querySelector('[data-field="title"]')?.value ?? '';
+  const bodyEl = card.querySelector('[data-field="body"]');
+  return { title, body: bodyEl ? bodyEl.value : undefined };
+}
+
+export function bindCardListEvents(listEl, { onAction }) {
   listEl.addEventListener('click', (e) => {
     const target = e.target.closest('[data-action]');
     if (!target || target.disabled) return;
     const card = target.closest('.card');
-    if (card) onAction(target.dataset.action, card.dataset.id || card.dataset.trashId, { tag: target.dataset.tag });
+    if (!card) return;
+    const id = card.dataset.id || card.dataset.trashId;
+    if (target.dataset.action === 'save-edit') onAction('save-edit', id, readTrayValues(card));
+    else onAction(target.dataset.action, id, { tag: target.dataset.tag });
+  });
+  listEl.addEventListener('dblclick', (e) => {
+    const titleEl = e.target.closest('[data-role="card-title"]');
+    if (!titleEl) return;
+    const card = titleEl.closest('.card');
+    if (card?.dataset.id) onAction('edit-title', card.dataset.id);
   });
   listEl.addEventListener('change', (e) => {
     const card = e.target.closest('.card');
@@ -332,30 +395,16 @@ export function bindCardListEvents(listEl, { onAction, onSaveNote }) {
     if (e.target.matches('.todo-row input[type="checkbox"]')) onAction('toggle-todo', card.dataset.id, { lineIndex: Number(e.target.dataset.lineIndex) });
     else if (e.target.matches('input[data-role="select-card"]')) onAction('toggle-select', card.dataset.id, { selected: e.target.checked });
   });
-  listEl.addEventListener('dblclick', (e) => {
-    const titleEl = e.target.closest('[data-role="card-title"]');
-    if (!titleEl) return;
-    const card = titleEl.closest('.card');
-    if (card?.dataset.id) onAction('rename-title', card.dataset.id);
-  });
-  listEl.addEventListener('focusout', (e) => {
-    if (!e.target.matches('input[data-role="title-input"]') || e.target.dataset.settled) return;
-    e.target.dataset.settled = '1';
-    const card = e.target.closest('.card');
-    if (card?.dataset.id) onAction('save-title', card.dataset.id, { title: e.target.value });
-  });
   listEl.addEventListener('keydown', (e) => {
-    if (e.target.matches('input[data-role="title-input"]')) {
-      if (e.key === 'Enter') {
+    const tray = e.target.closest('[data-role="edit-tray"]');
+    if (tray) {
+      const card = tray.closest('.card');
+      if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation();
+        if (card?.dataset.id) onAction('cancel-edit', card.dataset.id);
+      } else if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey)) {
         e.preventDefault();
-        e.target.dataset.settled = '1';
-        const card = e.target.closest('.card');
-        if (card?.dataset.id) onAction('save-title', card.dataset.id, { title: e.target.value });
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        e.target.dataset.settled = '1';
-        const card = e.target.closest('.card');
-        if (card?.dataset.id) onAction('cancel-title', card.dataset.id);
+        if (card?.dataset.id) onAction('save-edit', card.dataset.id, readTrayValues(card));
       }
       return;
     }

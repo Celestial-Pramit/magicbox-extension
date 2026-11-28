@@ -161,7 +161,7 @@
 .list-scroll::-webkit-scrollbar { width: 6px; }
 .list-scroll::-webkit-scrollbar-thumb { background: var(--rule); border-radius: var(--r-pill); border: 1px solid var(--ink); }
 .scroll-sentinel { height: 1px; width: 100%; }
-.card-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: var(--sp-2); }
+.card-list { display: flex; flex-direction: column; gap: 9px; padding-bottom: var(--sp-2); }
 
 /* Honest Empty State ("Unrecorded / Dashed Slot") */
 .empty-state {
@@ -176,9 +176,9 @@
 @keyframes card-drop-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 .card {
   position: relative; background: var(--card); border: var(--b-ink); border-radius: var(--r-md);
-  box-shadow: 0 3px 0 0 var(--ink); padding: 8px 10px 7px 14px;
-  display: flex; flex-direction: column; gap: 4px; outline: none;
-  contain: layout paint; content-visibility: auto; contain-intrinsic-size: 68px;
+  box-shadow: 0 3px 0 0 var(--ink); padding: 10px 12px 9px 15px;
+  display: flex; flex-direction: column; gap: 6px; outline: none;
+  contain: layout paint; content-visibility: auto; contain-intrinsic-size: 74px;
   animation: card-drop-in var(--dur-med) var(--ease-snap);
 }
 .card::before {
@@ -210,10 +210,28 @@
   display: grid; place-items: center; flex-shrink: 0;
 }
 .card__title { flex: 1; min-width: 0; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
-.card__title-input {
-  flex: 1; min-width: 0; height: 24px; padding: 0 6px; font-weight: 700; font-size: var(--fs-base);
-  background: var(--paper); border: 2px solid var(--cobalt); border-radius: 6px; outline: none; color: var(--ink);
+.card.is-editing { border-color: var(--cobalt); box-shadow: 0 3px 0 0 var(--cobalt-lip); }
+.card-editor-tray {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding: 10px;
+  background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--r-sm);
 }
+.editor-field { display: flex; flex-direction: column; gap: 4px; }
+.editor-field__label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.editor-input, .editor-textarea {
+  width: 100%; background: var(--surface); border: 1.5px solid var(--ink); border-radius: 7px;
+  padding: 6px 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); outline: none;
+}
+.editor-input { height: 32px; }
+.editor-textarea { min-height: 72px; resize: vertical; line-height: 1.4; }
+.editor-input--mono, .editor-textarea--mono { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.editor-input:focus, .editor-textarea:focus { border-color: var(--cobalt); }
+.editor-file-pill {
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 600; color: var(--muted);
+  background: var(--parchment); border: 1.5px dashed var(--unrecorded); border-radius: 7px; padding: 6px 8px;
+}
+.editor-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; }
+.editor-hint { font-size: 10px; font-weight: 600; color: var(--muted); }
+.editor-actions__btns { display: flex; gap: 6px; flex-shrink: 0; }
 .card__pin-mark { color: var(--amber-lip); display: inline-flex; flex-shrink: 0; }
 .card__badge {
   font-size: var(--fs-xs); font-weight: 700; padding: 1px 6px; border-radius: var(--r-pill);

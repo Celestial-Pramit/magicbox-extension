@@ -103,8 +103,8 @@ code {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: var(--sp-2) var(--sp-3) 0;
-  gap: 7px;
+  padding: 10px var(--sp-3) 0;
+  gap: 8px;
 }
 
 /* Pause all motion when hidden, animations disabled, or reduced-motion preferred (NFR-5). */
