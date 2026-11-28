@@ -56,7 +56,7 @@ export function initOrb(container, scrollRoot = null, sentinel = null) {
           <h1 class="mascot-title">MAGICBOX.</h1>
           <span class="mascot-mood">Ready</span>
         </div>
-        <span class="mascot-bubble">Local desk box · zero cloud tracking</span>
+        <span class="mascot-bubble">1-click capture · temp secrets · local files</span>
         <div class="mascot-byline">
           <span>by Pramit Datta</span>
           <span aria-hidden="true">·</span>
@@ -108,7 +108,7 @@ export function setOrbState(container, { mode = 'idle', pending = false } = {}) 
       bubble.textContent = 'Syncing queued items to disk…';
     } else {
       mood.textContent = 'Ready';
-      bubble.textContent = 'Local desk box · zero cloud tracking';
+      bubble.textContent = '1-click capture · temp secrets · local files';
     }
   }
 }
