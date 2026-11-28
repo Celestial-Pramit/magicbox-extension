@@ -29,7 +29,7 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
   'drop-overlay', 'banner-unsupported', 'banner-reconnect', 'banner-missing', 'temp-notice',
-  'orb-container', 'onboarding-card', 'capture-input', 'temp-toggle-btn', 'temp-ttl-row',
+  'orb-container', 'onboarding-card', 'capture-input', 'temp-toggle-btn', 'temp-ttl-row', 'temp-label-input', 'temp-tab-dot',
   'search-input', 'search-kbd', 'search-clear', 'tag-filter-bar', 'tag-suggestions',
   'bulk-bar', 'bulk-count', 'trash-toolbar', 'empty-trash-btn', 'list-scroll', 'scroll-sentinel',
   'card-list', 'load-more-wrap', 'load-more-btn', 'footer-queue', 'footer-folder', 'footer-folder-label',
@@ -51,6 +51,7 @@ function updateChrome() {
   els.trashToolbar.hidden = state.tab !== 'trash' || !connected || state.trash.length === 0;
   els.bulkBar.hidden = state.selectedIds.size === 0 || state.tab === 'trash';
   els.bulkCount.textContent = `${state.selectedIds.size} selected`;
+  if (els.tempTabDot) els.tempTabDot.hidden = !filterNonExpired(state.items).some((i) => i.type === 'temp');
 
   const dot = els.footerFolder.querySelector('.status-dot');
   const map = { connected: ['is-ok', state.folderName || 'Connected'], 'permission-needed': ['is-warn', `${state.folderName || 'Folder'} (reconnect)`], 'folder-missing': ['is-err', 'Folder missing'] };
@@ -193,10 +194,12 @@ async function submitTextInput(overrideChip = null, ttlMin = null) {
     saveSettings({ tempNoticeShown: true });
   }
   const expires = chip === 'temp' ? nowIso(Date.now() + (ttlMin || 20) * 60000) : null;
+  const titleOverride = chip === 'temp' ? (els.tempLabelInput?.value.trim() || undefined) : undefined;
   els.captureInput.value = '';
+  if (els.tempLabelInput) els.tempLabelInput.value = '';
   setChip('auto');
   if (showHint) { els.tempTtlRow.hidden = false; els.tempToggleBtn.classList.add('is-active'); }
-  await saveCaptures([{ kind: 'text', text, chipOverride: chip, expires }]);
+  await saveCaptures([{ kind: 'text', text, chipOverride: chip, titleOverride, expires }]);
 }
 
 async function openTabWithBlob(blob) {
@@ -226,6 +229,12 @@ async function handleCardAction(action, id, extra = {}) {
       const isText = ['note', 'todo', 'tabset', 'playlist', 'temp'].includes(row.type);
       const text = row.type === 'link' ? (row.source || row.preview || row.path) : (isText ? await bodyOf(row) : row.path);
       await navigator.clipboard.writeText(text || '');
+      const btn = els.cardList.querySelector(`[data-id="${id}"] [data-action="copy"]`);
+      if (btn) {
+        btn.classList.add('is-copied');
+        btn.innerHTML = '<svg class="ic"><use href="#ic-check"/></svg>';
+        setTimeout(() => { btn.classList.remove('is-copied'); btn.innerHTML = '<svg class="ic"><use href="#ic-copy"/></svg>'; }, 900);
+      }
       if (row.type === 'temp' && state.settings.clearClipboard && text) { await scheduleClipboardClear(text, 30); showToast('Copied secret (clears in 30s)'); }
       else showToast(row.type === 'file' || row.type === 'image' ? 'Copied path' : 'Copied to clipboard');
     } else if (action === 'copy-path' && row) {
@@ -327,6 +336,16 @@ function wireEvents() {
   onClick('temp-notice-dismiss', () => { els.tempNotice.hidden = true; if (state.chip !== 'temp') els.tempTtlRow.hidden = true; });
   onClick('temp-toggle-btn', () => { els.tempTtlRow.hidden = !els.tempTtlRow.hidden; els.tempToggleBtn.classList.toggle('is-active', !els.tempTtlRow.hidden); });
   onClick('save-btn', () => submitTextInput());
+  els.tempLabelInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitTextInput('temp', 20); }
+  });
+  onClick('save-current-tab-btn', async () => {
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab?.url || !/^https?:\/\//i.test(tab.url)) return showToast('Current tab cannot be saved', { type: 'warn' });
+      await saveCaptures([{ kind: 'text', text: tab.url, titleOverride: tab.title || undefined, chipOverride: 'link' }]);
+    } catch (err) { showToast(shortErrorMessage(err), { type: 'error' }); }
+  });
   onClick('save-tabs-btn', async () => {
     try {
       const urls = (await chrome.tabs.query({ currentWindow: true })).map((t) => t.url).filter((u) => /^https?:\/\//i.test(u || ''));

@@ -99,15 +99,18 @@ export function setOrbState(container, { mode = 'idle', pending = false } = {}) 
   if (mood && bubble) {
     if (mode === 'warning') {
       mood.textContent = 'Paused';
-      bubble.textContent = 'Folder paused — drops safely queued';
+      bubble.hidden = true;
     } else if (mode === 'drag') {
       mood.textContent = 'Open!';
+      bubble.hidden = false;
       bubble.textContent = 'Drop it right into the box';
     } else if (pending) {
       mood.textContent = 'Queued';
+      bubble.hidden = false;
       bubble.textContent = 'Syncing queued items to disk…';
     } else {
       mood.textContent = 'Ready';
+      bubble.hidden = false;
       bubble.textContent = '1-click capture · temp secrets · local files';
     }
   }
