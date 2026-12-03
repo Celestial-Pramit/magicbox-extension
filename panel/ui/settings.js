@@ -26,7 +26,7 @@ export function openSettingsModal(els, state) {
   els.settingsDialog.showModal();
 }
 
-export function wireSettingsModal({ $, els, state, isConnected, handlePickFolder, reloadData, saveSettings }) {
+export function wireSettingsModal({ $, els, state, isConnected, maybeAutoReconnect, handlePickFolder, reloadData, saveSettings }) {
   const on = (id, fn) => $(id).addEventListener('click', fn);
 
   on('settings-btn', () => openSettingsModal(els, state));
@@ -47,6 +47,7 @@ export function wireSettingsModal({ $, els, state, isConnected, handlePickFolder
   });
 
   const runRescan = async () => {
+    await maybeAutoReconnect?.();
     if (!isConnected() || !state.root) return showToast('Connect folder first', { type: 'warn' });
     try {
       const res = await rebuildIndex(state.root);

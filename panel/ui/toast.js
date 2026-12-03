@@ -42,7 +42,7 @@ export function showToast(message, { type = 'info', duration = 2200, actionLabel
     btn.textContent = actionLabel;
     btn.addEventListener('click', async () => {
       dismiss();
-      await onAction();
+      try { await onAction(); } catch {}
     });
     toast.appendChild(btn);
   }

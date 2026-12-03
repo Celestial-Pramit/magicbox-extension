@@ -1,6 +1,6 @@
 // panel/panel.js — Side panel bootstrap, folder lifecycle, capture, search, tabs, Trash, and bulk Drive actions.
 
-import { parseTodoItems, toggleTodoLine } from '../core/classify.js';
+import { classify, parseTodoItems, toggleTodoLine } from '../core/classify.js';
 import { getDriveStatus, pickDriveFolder, sendItemsToDrive, sendItemToDrive } from '../core/drive.js';
 import { deleteTempItem, extendTempExpiry, filterNonExpired, purgeExpiredItems, scheduleClipboardClear, verifyAndClearClipboard } from '../core/expiry.js';
 import { collectAllTags, filterByTab, filterByTag, loadIndex, paginate, readItemBody, searchItems } from '../core/index.js';
@@ -29,11 +29,11 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
   'drop-overlay', 'banner-unsupported', 'banner-reconnect', 'banner-missing', 'temp-notice',
-  'orb-container', 'onboarding-card', 'capture-input', 'temp-toggle-btn', 'temp-ttl-row', 'temp-label-input', 'temp-tab-dot',
+  'orb-container', 'onboarding-card', 'capture-input', 'save-btn', 'temp-toggle-btn', 'temp-ttl-row', 'temp-label-input', 'temp-tab-dot',
   'search-input', 'search-kbd', 'search-clear', 'tag-filter-bar', 'tag-suggestions',
   'bulk-bar', 'bulk-count', 'trash-toolbar', 'empty-trash-btn', 'list-scroll', 'scroll-sentinel',
   'card-list', 'load-more-wrap', 'load-more-btn', 'footer-queue', 'footer-folder', 'footer-folder-label',
-  'confirm-dialog', 'confirm-message', 'settings-dialog', 'settings-folder-name',
+  'confirm-dialog', 'confirm-message', 'shortcuts-dialog', 'settings-dialog', 'settings-folder-name',
   'settings-drive-name', 'settings-reconnect-drive', 'setting-auto-drive', 'setting-animations',
   'setting-dedupe', 'setting-clip-clear', 'setting-queue-cap',
 ].map((id) => [id.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), $(id)]));
@@ -65,12 +65,17 @@ function updateChrome() {
   dot.className = `status-dot ${cls}`.trim();
   els.footerFolderLabel.textContent = label;
   els.footerQueue.textContent = state.queue.count > 0 ? `${state.queue.count} queued (${formatBytes(state.queue.bytes)})` : `${state.items.length} item${state.items.length === 1 ? '' : 's'}`;
+  els.searchInput.placeholder = state.items.length ? `Search ${state.items.length} item${state.items.length === 1 ? '' : 's'}…` : 'Search vault…';
   syncSettingsDisplay(els, state, connected);
   const orbWarning = state.folderStatus === 'folder-missing' || showReconnectBanner;
   setOrbState(els.orbContainer, { mode: state.dragActive ? 'drag' : (orbWarning ? 'warning' : 'idle'), pending: state.queue.count > 0 });
 
   const allTags = collectAllTags(state.items);
-  els.tagSuggestions.innerHTML = allTags.map((t) => `<option value="${t.replace(/"/g, '&quot;')}"></option>`).join('');
+  els.tagSuggestions.replaceChildren(...allTags.map((t) => {
+    const opt = document.createElement('option');
+    opt.value = t;
+    return opt;
+  }));
   els.tagFilterBar.hidden = allTags.length === 0 || state.tab === 'trash';
   if (!els.tagFilterBar.hidden) {
     els.tagFilterBar.innerHTML = '';
@@ -140,11 +145,26 @@ async function handlePickFolder(isDrive = false) {
   } catch (err) { showToast(shortErrorMessage(err), { type: 'error' }); }
 }
 
+const STORE_LABELS = { link: 'Store Link', note: 'Store Note', todo: 'Store Todo', playlist: 'Store List', tabset: 'Store Tabs', temp: 'Store Temp' };
+function updateSaveButtonHint() {
+  if (!els.saveBtn) return;
+  const raw = els.captureInput.value;
+  if (!raw.trim()) {
+    els.saveBtn.textContent = 'Store';
+    delete els.saveBtn.dataset.detected;
+    return;
+  }
+  const detected = classify(raw, state.chip).type;
+  els.saveBtn.textContent = STORE_LABELS[detected] || 'Store';
+  els.saveBtn.dataset.detected = detected;
+}
+
 function setChip(chip) {
   state.chip = chip;
   document.querySelectorAll('.chip[data-chip]').forEach((b) => b.classList.toggle('is-active', b.dataset.chip === chip));
   els.tempTtlRow.hidden = chip !== 'temp';
   els.tempToggleBtn.classList.toggle('is-active', !els.tempTtlRow.hidden);
+  updateSaveButtonHint();
 }
 
 async function fetchTitleAsync(item) {
@@ -161,6 +181,7 @@ async function fetchTitleAsync(item) {
 }
 
 async function saveCaptures(inputs) {
+  if (!Array.isArray(inputs) || !inputs.length) return;
   let savedCount = 0; let dupCount = 0; let lastType = 'note';
   const autoDriveIds = [];
   for (const entry of inputs) {
@@ -304,10 +325,12 @@ async function handleCardAction(action, id, extra = {}) {
         let nextBody = rawBody !== null ? rawBody : body;
         if (row.type === 'link' && rawBody !== null) {
           const t = rawBody.trim();
-          const url = /^www\./i.test(t) ? `https://${t}` : t;
-          nextMeta.source = url;
-          nextMeta.normalizedUrl = normalizeUrl(url);
-          nextBody = url;
+          if (t) {
+            const url = /^www\./i.test(t) ? `https://${t}` : t;
+            nextMeta.source = url;
+            nextMeta.normalizedUrl = normalizeUrl(url);
+            nextBody = url;
+          }
         } else if (row.type === 'playlist' && rawBody !== null) {
           const urls = rawBody.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
           nextBody = [cleanTitle, ...urls].join('\n');
@@ -343,11 +366,27 @@ async function handleCardAction(action, id, extra = {}) {
       }
     } else if (action === 'restore') { await restoreItem(id); await reloadData(); showToast('Restored from Trash'); }
     else if (action === 'delete-forever') { await deleteTrashForever(id); await reloadData(); showToast('Deleted permanently'); }
+    else if (action === 'empty-save-tab') { await saveCurrentTab(); }
+    else if (action === 'empty-new-todo') {
+      els.captureInput.value = '- [ ] ';
+      setChip('todo');
+      els.captureInput.focus();
+      els.captureInput.setSelectionRange(6, 6);
+    }
   } catch (err) { showToast(shortErrorMessage(err), { type: 'error' }); }
 }
 
+async function saveCurrentTab() {
+  await maybeAutoReconnect();
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.url || !/^https?:\/\//i.test(tab.url)) return showToast('Current tab cannot be saved', { type: 'warn' });
+  await saveCaptures([{ kind: 'text', text: tab.url, titleOverride: tab.title || undefined, chipOverride: 'link' }]);
+}
+
 function wireEvents() {
-  wireSettingsModal({ $, els, state, isConnected, handlePickFolder, reloadData, saveSettings });
+  wireSettingsModal({ $, els, state, isConnected, maybeAutoReconnect, handlePickFolder, reloadData, saveSettings });
+  onClick('shortcuts-btn', () => els.shortcutsDialog.showModal());
+  onClick('shortcuts-close', () => els.shortcutsDialog.close());
   onClick('pick-folder-btn', () => handlePickFolder(false)); onClick('reconnect-pick-btn', () => handlePickFolder(false));
   onClick('missing-pick-btn', () => handlePickFolder(false));
   onClick('reconnect-btn', async () => {
@@ -372,12 +411,7 @@ function wireEvents() {
     if (e.key === 'Enter') { e.preventDefault(); submitTextInput('temp', 20); }
   });
   onClick('save-current-tab-btn', async () => {
-    try {
-      await maybeAutoReconnect();
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab?.url || !/^https?:\/\//i.test(tab.url)) return showToast('Current tab cannot be saved', { type: 'warn' });
-      await saveCaptures([{ kind: 'text', text: tab.url, titleOverride: tab.title || undefined, chipOverride: 'link' }]);
-    } catch (err) { showToast(shortErrorMessage(err), { type: 'error' }); }
+    try { await saveCurrentTab(); } catch (err) { showToast(shortErrorMessage(err), { type: 'error' }); }
   });
   onClick('save-tabs-btn', async () => {
     try {
@@ -396,6 +430,7 @@ function wireEvents() {
     else showToast(`Sent ${res.sentIds.length} item${res.sentIds.length === 1 ? '' : 's'} to Drive`);
   });
 
+  els.captureInput.addEventListener('input', updateSaveButtonHint);
   els.captureInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitTextInput(); } });
   document.addEventListener('paste', async (e) => {
     if (e.target !== els.captureInput && (e.target === els.searchInput || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) return;
@@ -430,9 +465,11 @@ function wireEvents() {
 
   document.addEventListener('keydown', (e) => {
     const inField = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
-    if (e.key === '/' && !inField && !els.settingsDialog.open) { e.preventDefault(); els.searchInput.focus(); }
+    if (e.key === '/' && !inField && !els.settingsDialog.open && !els.shortcutsDialog.open) { e.preventDefault(); els.searchInput.focus(); }
+    else if (e.key === '?' && !inField && !els.settingsDialog.open) { e.preventDefault(); if (els.shortcutsDialog.open) els.shortcutsDialog.close(); else els.shortcutsDialog.showModal(); }
     else if (e.key === 'Escape') {
-      if (els.settingsDialog.open) els.settingsDialog.close();
+      if (els.shortcutsDialog.open) els.shortcutsDialog.close();
+      else if (els.settingsDialog.open) els.settingsDialog.close();
       else if (state.editingItem) { state.editingItem = null; renderList(); }
       else if (state.query || document.activeElement === els.searchInput) { els.searchInput.value = ''; applySearch(''); els.searchInput.blur(); }
     }

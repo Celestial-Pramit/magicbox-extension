@@ -36,6 +36,7 @@
     <symbol id="ic-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
     <symbol id="ic-plus-tab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></symbol>
     <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="ic-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
   </svg>
 
   <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
@@ -199,6 +200,9 @@
           <span id="footer-folder-label">No folder</span>
         </button>
       </div>
+      <button id="shortcuts-btn" type="button" class="icon-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+        <svg class="ic"><use href="#ic-help"/></svg>
+      </button>
       <button id="settings-btn" type="button" class="icon-btn" title="Settings" aria-label="Open settings">
         <svg class="ic"><use href="#ic-gear"/></svg>
       </button>
@@ -288,9 +292,30 @@
       </section>
 
       <footer class="settings-about">
-        <span><strong>MagicBox</strong> v0.3.0 · by <strong>Pramit Datta</strong> (Celestial Orion)</span>
+        <span><strong>MagicBox</strong> v1.0.0 · by <strong>Pramit Datta</strong> (Celestial Orion)</span>
         <a class="settings-about__link" href="https://github.com/Celestial-Pramit/magicbox-extension" target="_blank" rel="noopener noreferrer">@Celestial-Pramit</a>
       </footer>
+    </div>
+  </dialog>
+
+  <dialog id="shortcuts-dialog" class="settings-dialog" aria-labelledby="shortcuts-title">
+    <div class="settings-panel">
+      <div class="settings-header">
+        <h2 id="shortcuts-title">Shortcuts</h2>
+        <button id="shortcuts-close" type="button" class="icon-btn" aria-label="Close shortcuts">
+          <svg class="ic"><use href="#ic-close"/></svg>
+        </button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><span>Open MagicBox panel</span><kbd>Alt+Shift+M</kbd></div>
+        <div class="shortcut-row"><span>Silent save current tab</span><kbd>Alt+Shift+S</kbd></div>
+        <div class="shortcut-row"><span>Store / Newline</span><kbd>Enter / Shift+Enter</kbd></div>
+        <div class="shortcut-row"><span>Focus live search</span><kbd>/</kbd></div>
+        <div class="shortcut-row"><span>Edit card heading &amp; content</span><kbd>Double-click</kbd></div>
+        <div class="shortcut-row"><span>Save card edit</span><kbd>Ctrl+Enter</kbd></div>
+        <div class="shortcut-row"><span>Navigate / Open card</span><kbd>↑ ↓ / Enter</kbd></div>
+        <div class="shortcut-row"><span>Close / Clear filter</span><kbd>Esc</kbd></div>
+      </div>
     </div>
   </dialog>
 

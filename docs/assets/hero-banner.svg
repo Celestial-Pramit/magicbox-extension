@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" width="900" height="240" role="img" aria-label="MagicBox — Tactile, local-first Chromium MV3 drop-box side panel">
+  <defs>
+    <pattern id="dotgrid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#1B1918" fill-opacity="0.09"/>
+    </pattern>
+  </defs>
+
+  <!-- Hard physical offset shadow -->
+  <rect x="10" y="14" width="884" height="218" rx="22" fill="#1B1918"/>
+
+  <!-- Cream drafting paper card -->
+  <rect x="6" y="6" width="884" height="218" rx="22" fill="#FAF7F0" stroke="#1B1918" stroke-width="3.5"/>
+  <rect x="8" y="8" width="880" height="214" rx="20" fill="url(#dotgrid)"/>
+
+  <!-- Tactile Crate Mascot -->
+  <g transform="translate(52, 46) scale(2.05)">
+    <!-- Sneakers -->
+    <rect x="17" y="51" width="11" height="7" rx="3.5" fill="#ED644A" stroke="#1B1918" stroke-width="2.2"/>
+    <rect x="36" y="51" width="11" height="7" rx="3.5" fill="#ED644A" stroke="#1B1918" stroke-width="2.2"/>
+    <line x1="19" y1="56" x2="26" y2="56" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="38" y1="56" x2="45" y2="56" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Crate body -->
+    <rect x="12" y="21" width="40" height="31" rx="8" fill="#FFFFFF" stroke="#1B1918" stroke-width="2.4"/>
+    <!-- Canopy fill level -->
+    <path d="M13.5 39 H50.5 V44 A6.5 6.5 0 0 1 44 50.5 H20 A6.5 6.5 0 0 1 13.5 44 Z" fill="#E7F6EE"/>
+    <!-- Hinged Canopy Green lid -->
+    <rect x="9" y="13" width="46" height="9" rx="4.5" fill="#2D9D67" stroke="#1B1918" stroke-width="2.4"/>
+    <line x1="25" y1="17.5" x2="39" y2="17.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <!-- Wire-rim spectacles -->
+    <circle cx="24" cy="34" r="6.5" fill="#FAF7F0" stroke="#1B1918" stroke-width="2.2"/>
+    <circle cx="40" cy="34" r="6.5" fill="#FAF7F0" stroke="#1B1918" stroke-width="2.2"/>
+    <line x1="30.5" y1="34" x2="33.5" y2="34" stroke="#1B1918" stroke-width="2.2"/>
+    <!-- Eyes & smile -->
+    <circle cx="24.5" cy="34" r="2.1" fill="#1B1918"/>
+    <circle cx="40.5" cy="34" r="2.1" fill="#1B1918"/>
+    <path d="M28.5 43 Q32 46 35.5 43" stroke="#1B1918" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- Wordmark + v1.0 Badge -->
+  <text x="218" y="88" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="44" font-weight="900" letter-spacing="-1.2" fill="#1B1918">MAGICBOX.</text>
+  <rect x="468" y="59" width="66" height="28" rx="14" fill="#2D9D67" stroke="#1B1918" stroke-width="2.2"/>
+  <text x="501" y="78" text-anchor="middle" font-family="'Cascadia Mono', Consolas, monospace" font-size="14" font-weight="800" fill="#FFFFFF">v1.0</text>
+  <text x="550" y="78" font-family="'Cascadia Mono', Consolas, monospace" font-size="13" font-weight="700" fill="#57534E">by Pramit Datta · @Celestial-Pramit</text>
+
+  <!-- Tagline -->
+  <text x="218" y="122" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="700" fill="#44403C">Stop opening 6 heavy apps just to save one thing.</text>
+
+  <!-- Feature Pills with physical bottom lip -->
+  <!-- Pill 1: Cobalt -->
+  <g transform="translate(218, 148)">
+    <rect x="0" y="3" width="166" height="36" rx="10" fill="#2151AD"/>
+    <rect x="0" y="0" width="166" height="36" rx="10" fill="#3478F6" stroke="#1B1918" stroke-width="2.2"/>
+    <text x="83" y="23" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">1-Click Tab &amp; Drop</text>
+  </g>
+
+  <!-- Pill 2: Amber -->
+  <g transform="translate(398, 148)">
+    <rect x="0" y="3" width="234" height="36" rx="10" fill="#B7791F"/>
+    <rect x="0" y="0" width="234" height="36" rx="10" fill="#F5B841" stroke="#1B1918" stroke-width="2.2"/>
+    <text x="117" y="23" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#1B1918">Self-Destructing Temp Secrets</text>
+  </g>
+
+  <!-- Pill 3: Chalk White / Ink -->
+  <g transform="translate(646, 148)">
+    <rect x="0" y="3" width="194" height="36" rx="10" fill="#1B1918"/>
+    <rect x="0" y="0" width="194" height="36" rx="10" fill="#FFFFFF" stroke="#1B1918" stroke-width="2.2"/>
+    <text x="97" y="23" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#1B1918">100% Plain Local Files</text>
+  </g>
+</svg>

@@ -46,22 +46,23 @@ Status values: `NOT STARTED` · `IN PROGRESS` · `READY FOR OWNER TEST` · `DONE
 - [x] README (load unpacked, shortcuts, "Allow on every visit", "Available offline")
 - [x] UI revision 1 ("Event-Horizon Quiet" redesign, `docs/DESIGN.md`, `docs/screens/before/` & `after/`)
 - [x] UI revision 2 ("Tactile Daylight & Physical Mechanics" redesign replacing dark mode, updated `docs/DESIGN.md`, `docs/SRS.md` §13, `docs/screens/after/`)
+- [x] **v1.0.0 Public Release Polish:** Studio border-weight hierarchy, 16px drafting dot grid, live type-reactive Store button, `Search N items…`, empty-state quick starters, `?` Shortcuts dialog, defensive hardening, `docs/assets/hero-banner.svg`, and top-starred GitHub `README.md`
 
 ---
 
 ## Owner must test
-Automated Node tests (`verify_phase1/2/3.mjs`) + real **Microsoft Edge 158** (`msedge.exe 158.0.4370.33`) CDP E2E tests (`test_edge_phase3.mjs`, `test_edge_full_audit.mjs`) + 27-shot visual audit (`docs/screens/after/` at 320/400/480 px) all verified with **zero console/SW/offscreen errors**:
-- **Quiet Reconnect UX (real-folder Chromium boundary):** Because Chromium/Edge revokes non-persistent OS folder grants whenever the side panel closes (unless *"Allow on every visit"* is chosen), `#banner-reconnect` now stays **hidden** when `queue === 0`—showing a calm Ready mascot, enabled card actions, and a clickable `local-box · Sync` footer pill (`Audit T4` + `quiet-reconnect-sync.png`), while `maybeAutoReconnect()` seamlessly requests permission inside Store / Save Tab / Card Action clicks; the speech-bubble banner appears only when queued items need flushing (`05-disconnected_320.png`).
-- **Full 8-type live Edge audit:** Verified capture, inline editing (heading + content), checkboxes/counts, Pin, Search (`/`), Delete + Undo, Temp custom labels, reveal/masking, and Drive badge/persistence across Link, Note, Todo, Playlist, Tabset, Temp, File, and Image.
+Automated Node tests (`verify_phase1/2/3.mjs`) + real **Microsoft Edge 158** (`msedge.exe 158.0.4370.33`) CDP E2E tests (`test_edge_phase3.mjs`, `test_edge_full_audit.mjs` `Audit T1–T5`) + 27-shot visual audit (`docs/screens/after/` at 320/400/480 px) all verified with **zero console/SW/offscreen errors**:
+- **Quiet Reconnect UX (real-folder Chromium boundary):** Because Chromium/Edge revokes non-persistent OS folder grants whenever the side panel closes (unless *"Allow on every visit"* is chosen), `#banner-reconnect` now stays **hidden** when `queue === 0`—showing a calm Ready mascot, enabled card actions, and a clickable `local-box · Sync` footer pill (`Audit T4`), while `maybeAutoReconnect()` seamlessly requests permission inside Store / Save Tab / Card Action / Rescan clicks; the speech-bubble banner appears only when queued items need flushing (`05-disconnected_320.png`).
+- **Full 8-type live Edge audit + dynamic UX:** Verified capture, inline editing (heading + content), live type-reactive Store button (`Audit T5`), `?` Shortcuts modal, checkboxes/counts, Pin, Search (`/`), Delete + Undo, Temp custom labels, reveal/masking, and Drive badge/persistence across Link, Note, Todo, Playlist, Tabset, Temp, File, and Image.
 
-**UI revision 2 ("Tactile Daylight") CDP performance (400×800, Edge 158):**
-| Metric | Original Baseline | UI rev 2 (Tactile Daylight) | Delta |
+**v1.0.0 Tactile Daylight CDP performance (400×800, Edge 158):**
+| Metric | Original Baseline | v1.0.0 Final | Delta |
 |---|---:|---:|---:|
-| Idle CPU (2 s steady-state) | 1.05% | **0.20%** | −81% |
-| JS Heap (5,000 items) | 7.20 MB | **6.14 MB** | −15% |
-| DOM nodes (100 / 5,000 items) | 4,311 / 4,311 | **3,635 / 3,635** | −16% |
+| Idle CPU (2 s steady-state) | 1.05% | **0.23%** | −78% |
+| JS Heap (5,000 items) | 7.20 MB | **7.41 MB** | +0.2 MB |
+| DOM nodes (100 / 5,000 items) | 4,311 / 4,311 | **3,845 / 3,845** | −11% |
 | Active animating layers (idle) | 3 | **1** | −2 (budget ≤ 6) |
-| 5,000-item cold reload | 151 ms (prev 176 ms) | **152 ms** | −14% vs P3 |
+| 5,000-item cold reload | 151 ms (prev 176 ms) | **147 ms** | −16% vs P3 |
 
 Remaining manual real-world checks (reload unpacked at `edge://extensions`):
 1. **Google Drive for desktop folder:** open **Settings → Choose Drive**, pick a folder inside your real Google Drive for desktop directory (marked **Available offline** in Explorer), click **Send to Drive** on a PDF/note, and confirm the file appears in `<Drive>/<Type>/`.

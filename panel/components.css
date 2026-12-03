@@ -57,9 +57,21 @@
   border-radius: var(--r-sm); padding: 0 12px; height: 30px;
   font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.01em; flex-shrink: 0;
   box-shadow: 0 3px 0 0 var(--canopy-lip);
+  transition: background-color 90ms ease;
 }
 .capture-mouth__save:hover { filter: brightness(1.04); }
 .capture-mouth__save:active { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--canopy-lip); }
+.capture-mouth__save[data-detected="link"],
+.capture-mouth__save[data-detected="tabset"] { background: var(--cobalt); box-shadow: 0 3px 0 0 var(--cobalt-lip); }
+.capture-mouth__save[data-detected="link"]:active,
+.capture-mouth__save[data-detected="tabset"]:active { box-shadow: 0 1px 0 0 var(--cobalt-lip); }
+.capture-mouth__save[data-detected="note"] { background: var(--berry); box-shadow: 0 3px 0 0 var(--berry-lip); }
+.capture-mouth__save[data-detected="note"]:active { box-shadow: 0 1px 0 0 var(--berry-lip); }
+.capture-mouth__save[data-detected="todo"] { background: var(--canopy); box-shadow: 0 3px 0 0 var(--canopy-lip); }
+.capture-mouth__save[data-detected="playlist"] { background: var(--coral); box-shadow: 0 3px 0 0 var(--coral-lip); }
+.capture-mouth__save[data-detected="playlist"]:active { box-shadow: 0 1px 0 0 var(--coral-lip); }
+.capture-mouth__save[data-detected="temp"] { background: var(--amber); color: var(--ink); box-shadow: 0 3px 0 0 var(--amber-lip); }
+.capture-mouth__save[data-detected="temp"]:active { box-shadow: 0 1px 0 0 var(--amber-lip); }
 
 .capture-mouth__rail {
   display: flex; align-items: center; justify-content: space-between; gap: 4px;
@@ -141,9 +153,10 @@
   width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
 }
 .search-utils { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
-.search-utils .micro-icon-btn { background: var(--surface); border-color: var(--ink); box-shadow: 0 2px 0 0 var(--ink); color: var(--ink); }
+.search-utils .micro-icon-btn { background: var(--surface); border-color: var(--card-border); box-shadow: 0 2px 0 0 var(--card-lip); color: var(--ink); }
+.search-utils .micro-icon-btn:hover { border-color: var(--ink); box-shadow: 0 2px 0 0 var(--ink); }
 .search-utils .micro-icon-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 0 var(--ink); }
-.search-utils .micro-icon-btn.is-active { background: var(--cobalt); color: #fff; box-shadow: 0 2px 0 0 var(--cobalt-lip); }
+.search-utils .micro-icon-btn.is-active { background: var(--cobalt); border-color: var(--ink); color: #fff; box-shadow: 0 2px 0 0 var(--cobalt-lip); }
 
 .tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
 .tab {
@@ -193,16 +206,18 @@
 }
 .empty-state strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: var(--fs-md); font-weight: 800; margin-bottom: 3px; }
 .empty-state span { display: block; font-size: var(--fs-sm); color: var(--ink-soft); }
-.empty-state__keys { display: flex; gap: 8px; margin-top: 10px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.empty-state__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.empty-state__keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 
-/* Tactile Chalk-White Index Cards (contain + content-visibility preserved) */
+/* Tactile Chalk-White Index Cards (architectural border-weight hierarchy + contain + content-visibility) */
 @keyframes card-drop-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 .card {
-  position: relative; background: var(--card); border: var(--b-ink); border-radius: var(--r-md);
-  box-shadow: 0 3px 0 0 var(--ink); padding: 10px 12px 9px 15px;
+  position: relative; background: var(--card); border: 1.5px solid var(--card-border); border-radius: var(--r-md);
+  box-shadow: 0 2px 0 0 var(--card-lip); padding: 10px 12px 9px 15px;
   display: flex; flex-direction: column; gap: 6px; outline: none;
   contain: layout paint; content-visibility: auto; contain-intrinsic-size: 74px;
   animation: card-drop-in var(--dur-med) var(--ease-snap);
+  transition: transform 90ms ease, border-color 90ms ease;
 }
 .card::before {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
@@ -216,7 +231,9 @@
 .card--temp { --accent: var(--amber); --accent-bg: var(--amber-tint); --accent-ink: var(--ink); }
 .card--file, .card--image { --accent: var(--slate); --accent-bg: var(--slate-tint); --accent-ink: var(--slate-lip); }
 
-.card:hover, .card:focus-within { background: var(--card-hover); }
+.card:hover, .card:focus-within {
+  background: var(--card-hover); border-color: var(--ink); box-shadow: 0 3px 0 0 var(--ink); transform: translateY(-1px);
+}
 .card.is-selected { border-color: var(--cobalt); box-shadow: 0 3px 0 0 var(--cobalt-lip); background: var(--cobalt-tint); }
 .card.is-pending { border-style: dashed; border-color: var(--unrecorded); box-shadow: none; background: var(--paper); }
 .card.is-failed { border-color: var(--coral-lip); box-shadow: 0 3px 0 0 var(--coral-lip); background: var(--coral-tint); }
@@ -412,3 +429,16 @@
   font-family: var(--font-mono); font-weight: 700; color: var(--cobalt-lip); text-decoration: none;
 }
 .settings-about__link:hover { text-decoration: underline; }
+
+/* Keyboard Shortcuts Cheat Sheet */
+.shortcuts-list { display: flex; flex-direction: column; gap: 6px; }
+.shortcut-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 5px 8px; background: var(--paper); border: 1.5px solid var(--rule); border-radius: var(--r-sm);
+  font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft);
+}
+.shortcut-row kbd {
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700; color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--ink); box-shadow: 0 2px 0 0 var(--ink);
+  border-radius: 5px; padding: 1px 6px; white-space: nowrap; flex-shrink: 0;
+}

@@ -11,6 +11,8 @@
   --muted: #57534E;
   --unrecorded: #94A3B8;
   --rule: #E2DDD2;
+  --card-border: rgba(27, 25, 24, 0.24);
+  --card-lip: #D9D2C4;
 
   /* Semantic accents + physical 3D lip shades */
   --canopy: #2D9D67;
@@ -72,7 +74,9 @@ html, body {
   padding: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(27, 25, 24, 0.065) 1px, transparent 1px);
+  background-size: 16px 16px;
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: var(--fs-base);

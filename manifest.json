@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MagicBox",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "author": "Pramit Datta (@Celestial-Pramit)",
   "homepage_url": "https://github.com/Celestial-Pramit/magicbox-extension",
   "description": "Tactile local-first drop box side panel by Pramit Datta (@Celestial-Pramit) — saves links, notes, todos, playlists, Temp secrets, images & files as plain local files.",

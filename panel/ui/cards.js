@@ -51,10 +51,19 @@ function renderEmpty(listEl, { isTrash, connected, searchQuery }) {
   } else {
     strong.textContent = 'Drop anything into the box';
     p.textContent = 'Links, notes, todos, playlists, secrets, images, or files.';
+    const actions = document.createElement('div');
+    actions.className = 'empty-state__actions';
+    const saveTabBtn = document.createElement('button');
+    saveTabBtn.type = 'button'; saveTabBtn.className = 'btn btn--cyan'; saveTabBtn.dataset.action = 'empty-save-tab';
+    saveTabBtn.textContent = 'Save current tab';
+    const todoBtn = document.createElement('button');
+    todoBtn.type = 'button'; todoBtn.className = 'btn btn--ghost'; todoBtn.dataset.action = 'empty-new-todo';
+    todoBtn.textContent = 'Try a Todo';
+    actions.append(saveTabBtn, todoBtn);
     const keys = document.createElement('div');
     keys.className = 'empty-state__keys';
-    keys.innerHTML = '<span><code>Alt+Shift+M</code> panel</span><span><code>Alt+Shift+S</code> quick-save</span><span><code>/</code> search</span>';
-    box.append(strong, p, keys);
+    keys.innerHTML = '<span><code>Alt+Shift+M</code> panel</span><span><code>Alt+Shift+S</code> quick-save</span><span><code>/</code> search</span><span><code>?</code> keys</span>';
+    box.append(strong, p, actions, keys);
     listEl.appendChild(box);
     return;
   }
@@ -378,7 +387,10 @@ export function bindCardListEvents(listEl, { onAction }) {
     const target = e.target.closest('[data-action]');
     if (!target || target.disabled) return;
     const card = target.closest('.card');
-    if (!card) return;
+    if (!card) {
+      if (target.dataset.action?.startsWith('empty-')) onAction(target.dataset.action, null, {});
+      return;
+    }
     const id = card.dataset.id || card.dataset.trashId;
     if (target.dataset.action === 'save-edit') onAction('save-edit', id, readTrayValues(card));
     else onAction(target.dataset.action, id, { tag: target.dataset.tag });
