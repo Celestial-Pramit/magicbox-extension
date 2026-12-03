@@ -44,9 +44,11 @@ const saveSettings = (patch) => { state.settings = { ...state.settings, ...patch
 
 function updateChrome() {
   const connected = isConnected();
+  const needsPrompt = state.folderStatus === 'permission-needed';
+  const showReconnectBanner = needsPrompt && state.queue.count > 0;
   els.bannerUnsupported.hidden = hasFileSystemAccess();
   els.onboardingCard.hidden = !hasFileSystemAccess() || state.folderStatus !== 'no-folder';
-  els.bannerReconnect.hidden = state.folderStatus !== 'permission-needed';
+  els.bannerReconnect.hidden = !showReconnectBanner;
   els.bannerMissing.hidden = state.folderStatus !== 'folder-missing';
   els.trashToolbar.hidden = state.tab !== 'trash' || !connected || state.trash.length === 0;
   els.bulkBar.hidden = state.selectedIds.size === 0 || state.tab === 'trash';
@@ -54,13 +56,18 @@ function updateChrome() {
   if (els.tempTabDot) els.tempTabDot.hidden = !filterNonExpired(state.items).some((i) => i.type === 'temp');
 
   const dot = els.footerFolder.querySelector('.status-dot');
-  const map = { connected: ['is-ok', state.folderName || 'Connected'], 'permission-needed': ['is-warn', `${state.folderName || 'Folder'} (reconnect)`], 'folder-missing': ['is-err', 'Folder missing'] };
+  const map = {
+    connected: ['is-ok', state.folderName || 'Connected'],
+    'permission-needed': ['is-warn', showReconnectBanner ? `${state.folderName || 'Folder'} (reconnect)` : `${state.folderName || 'Folder'} · Sync`],
+    'folder-missing': ['is-err', 'Folder missing'],
+  };
   const [cls, label] = map[state.folderStatus] || ['', 'No folder'];
   dot.className = `status-dot ${cls}`.trim();
   els.footerFolderLabel.textContent = label;
   els.footerQueue.textContent = state.queue.count > 0 ? `${state.queue.count} queued (${formatBytes(state.queue.bytes)})` : `${state.items.length} item${state.items.length === 1 ? '' : 's'}`;
   syncSettingsDisplay(els, state, connected);
-  setOrbState(els.orbContainer, { mode: state.dragActive ? 'drag' : (cls === 'is-warn' || cls === 'is-err' ? 'warning' : 'idle'), pending: state.queue.count > 0 });
+  const orbWarning = state.folderStatus === 'folder-missing' || showReconnectBanner;
+  setOrbState(els.orbContainer, { mode: state.dragActive ? 'drag' : (orbWarning ? 'warning' : 'idle'), pending: state.queue.count > 0 });
 
   const allTags = collectAllTags(state.items);
   els.tagSuggestions.innerHTML = allTags.map((t) => `<option value="${t.replace(/"/g, '&quot;')}"></option>`).join('');
@@ -82,8 +89,9 @@ function renderList() {
     ? state.trash.map((r) => ({ ...r, title: r.meta?.title || r.originalRelPath, path: r.originalRelPath }))
     : filterByTag(filterByTab(filterNonExpired(state.items), state.tab), state.activeTag);
   const paged = paginate(searchItems(base, state.query), state.page, 100);
+  const canWrite = isConnected() || state.folderStatus === 'permission-needed';
   renderCards(els.cardList, {
-    items: paged.slice, isTrash, connected: isConnected(), searchQuery: state.query,
+    items: paged.slice, isTrash, connected: canWrite, searchQuery: state.query,
     revealedSecrets: state.revealedSecrets, editingItem: state.editingItem,
     tagInputId: state.tagInputId, selectedIds: state.selectedIds,
   });
@@ -230,6 +238,9 @@ function confirmOpenMany(count) {
 }
 
 async function handleCardAction(action, id, extra = {}) {
+  if (state.folderStatus === 'permission-needed' && !['toggle-select', 'cancel-edit', 'copy-path'].includes(action)) {
+    await maybeAutoReconnect();
+  }
   const row = state.items.find((x) => x.id === id);
   const bodyOf = (r) => readItemBody(r, isConnected() ? state.root : null);
   try {
@@ -343,6 +354,16 @@ function wireEvents() {
     if (!state.root) return handlePickFolder(false);
     try { if ((await requestRootPermission(state.root)) === 'granted') { await refreshFolderState(); showToast('Folder reconnected'); } }
     catch (err) { showToast(shortErrorMessage(err), { type: 'error' }); }
+  });
+  onClick('footer-reconnect-btn', async () => {
+    if (state.folderStatus === 'permission-needed' && state.root) {
+      try { if ((await requestRootPermission(state.root)) === 'granted') { await refreshFolderState(); showToast('Folder connected'); } }
+      catch (err) { showToast(shortErrorMessage(err), { type: 'error' }); }
+    } else if (state.folderStatus === 'no-folder' || state.folderStatus === 'folder-missing') {
+      await handlePickFolder(false);
+    } else {
+      openSettingsModal(els, state);
+    }
   });
   onClick('temp-notice-dismiss', () => { els.tempNotice.hidden = true; if (state.chip !== 'temp') els.tempTtlRow.hidden = true; });
   onClick('temp-toggle-btn', () => { els.tempTtlRow.hidden = !els.tempTtlRow.hidden; els.tempToggleBtn.classList.toggle('is-active', !els.tempTtlRow.hidden); });

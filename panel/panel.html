@@ -193,10 +193,12 @@
 
     <footer class="panel-footer">
       <span id="footer-queue" class="footer-stat tnum">0 items</span>
-      <span id="footer-folder" class="footer-folder">
-        <span class="status-dot"></span>
-        <span id="footer-folder-label">No folder</span>
-      </span>
+      <div id="footer-folder" class="footer-folder">
+        <button id="footer-reconnect-btn" type="button" class="footer-folder-btn" title="Folder connection status">
+          <span class="status-dot"></span>
+          <span id="footer-folder-label">No folder</span>
+        </button>
+      </div>
       <button id="settings-btn" type="button" class="icon-btn" title="Settings" aria-label="Open settings">
         <svg class="ic"><use href="#ic-gear"/></svg>
       </button>

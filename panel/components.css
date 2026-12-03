@@ -329,8 +329,14 @@
   border-top: var(--b-ink); color: var(--ink-soft); font-size: var(--fs-xs); font-weight: 700; flex-shrink: 0;
 }
 .footer-stat { white-space: nowrap; }
-.footer-folder { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; justify-content: flex-end; }
-.footer-folder span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.footer-folder { display: flex; align-items: center; flex: 1; min-width: 0; justify-content: flex-end; }
+.footer-folder-btn {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-width: 0;
+  background: transparent; border: 1.5px solid transparent; border-radius: var(--r-pill);
+  padding: 2px 7px; font-size: var(--fs-xs); font-weight: 700; color: var(--ink-soft);
+}
+.footer-folder-btn:hover { background: var(--parchment); border-color: var(--ink); color: var(--ink); }
+.footer-folder-btn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--unrecorded); border: 1.5px solid var(--ink); flex-shrink: 0; }
 .status-dot.is-ok { background: var(--canopy); }
 .status-dot.is-warn { background: var(--amber); }
