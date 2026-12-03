@@ -50,7 +50,9 @@ Status values: `NOT STARTED` · `IN PROGRESS` · `READY FOR OWNER TEST` · `DONE
 ---
 
 ## Owner must test
-Automated Node tests (`verify_phase1/2/3.mjs`) + real **Microsoft Edge 158** (`msedge.exe 158.0.4370.33`) CDP E2E tests (`test_edge_phase3.mjs`) + 27-shot visual audit (`docs/screens/after/` at 320/400/480 px) all verified with zero console/SW/offscreen errors.
+Automated Node tests (`verify_phase1/2/3.mjs`) + real **Microsoft Edge 158** (`msedge.exe 158.0.4370.33`) CDP E2E tests (`test_edge_phase3.mjs`, `test_edge_full_audit.mjs`) + 27-shot visual audit (`docs/screens/after/` at 320/400/480 px) all verified with **zero console/SW/offscreen errors**:
+- **Reconnect-loop fix:** Session-persistent `offscreen/offscreen.html` anchor keeps folder permission `granted` across website switches and side-panel close/reopen cycles (verified in Edge across multi-site navigation + 2 reopen cycles with `#banner-reconnect` staying hidden), plus `maybeAutoReconnect()` requests permission automatically inside Store / Save Tab click gestures when lapsed on a fresh browser launch.
+- **Full 8-type live Edge audit:** Verified capture, inline editing (heading + content), checkboxes/counts, Pin, Search (`/`), Delete + Undo, Temp custom labels, reveal/masking, and Drive badge/persistence across Link, Note, Todo, Playlist, Tabset, Temp, File, and Image.
 
 **UI revision 2 ("Tactile Daylight") CDP performance (400×800, Edge 158):**
 | Metric | Original Baseline | UI rev 2 (Tactile Daylight) | Delta |
@@ -86,6 +88,7 @@ Remaining manual real-world checks (reload unpacked at `edge://extensions`):
 | **Hybrid A+C: Event-Horizon Quiet** | **9.5** | **9.0** | **9.5** | **9.5** | **9.5** | **9.5** | **940.0** |
 
 - 2026-11-28 (UI revision 1 — Pick): Chose **Hybrid A+C ("Event-Horizon Quiet", 940/1000)**. Combining an asymmetric lensed black-hole hero (that compacts smoothly on scroll via `IntersectionObserver` using `transform`/`opacity`) docked directly to the capture mouth with calm borderless cards, 6 primary tabs + 3 utility icon toggles (Playlists/Pinned/Trash), and an inline SVG `<symbol>` sprite sheet achieves high distinctiveness, ≥ 5 visible cards at 400×800, ~40% fewer DOM nodes, and only 2 idle animating composited layers. Keeping top-down flow avoids scroll-anchor regressions across all Phase 1–3 tests.
+- 2026-12-04: Kept `offscreen/offscreen.html` open for the browser session (via `keep-alive` when connected and removing `closeDocument()` in `runInOffscreen`) so Chromium/Edge does not revoke `FileSystemDirectoryHandle` grants every time the side panel closes or switches websites; added `maybeAutoReconnect()` inside Store / Save Tab click gestures for seamless single-click recovery after a browser restart.
 
 ## Proposals
 _(none)_

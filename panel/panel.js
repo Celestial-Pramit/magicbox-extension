@@ -112,6 +112,7 @@ async function refreshFolderState() {
     if ((await permissionState(root)) !== 'granted') { state.folderStatus = 'permission-needed'; return reloadData(); }
     if (!(await verifyRootExists(root))) { state.folderStatus = 'folder-missing'; return reloadData(); }
     state.folderStatus = 'connected';
+    chrome.runtime?.sendMessage?.({ type: 'keep-alive' })?.catch?.(() => {});
     await purgeExpiredItems().catch(() => {});
     const flushRes = await flush();
     await purgeOldTrash(root, state.settings.trashRetentionDays).catch(() => 0);
@@ -184,9 +185,19 @@ async function saveCaptures(inputs) {
   }
 }
 
+async function maybeAutoReconnect() {
+  if (state.folderStatus !== 'permission-needed' || !state.root) return;
+  try {
+    if ((await requestRootPermission(state.root)) === 'granted') {
+      await refreshFolderState();
+    }
+  } catch { /* User dismissed or no live gesture; capture still queues safely. */ }
+}
+
 async function submitTextInput(overrideChip = null, ttlMin = null) {
   const text = els.captureInput.value;
   if (!text.trim()) return ttlMin ? showToast('Type or paste a secret first', { type: 'warn' }) : null;
+  await maybeAutoReconnect();
   const chip = overrideChip || state.chip;
   const showHint = chip === 'temp' && !state.settings.tempNoticeShown;
   if (showHint) {
@@ -341,6 +352,7 @@ function wireEvents() {
   });
   onClick('save-current-tab-btn', async () => {
     try {
+      await maybeAutoReconnect();
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tab?.url || !/^https?:\/\//i.test(tab.url)) return showToast('Current tab cannot be saved', { type: 'warn' });
       await saveCaptures([{ kind: 'text', text: tab.url, titleOverride: tab.title || undefined, chipOverride: 'link' }]);
@@ -348,6 +360,7 @@ function wireEvents() {
   });
   onClick('save-tabs-btn', async () => {
     try {
+      await maybeAutoReconnect();
       const urls = (await chrome.tabs.query({ currentWindow: true })).map((t) => t.url).filter((u) => /^https?:\/\//i.test(u || ''));
       if (!urls.length) return showToast('No http(s) tabs to save', { type: 'warn' });
       await saveCaptures([{ kind: 'text', text: urls.join('\n'), chipOverride: 'tabset' }]);

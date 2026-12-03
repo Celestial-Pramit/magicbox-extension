@@ -63,9 +63,9 @@ async function runInOffscreen(action, payload = {}) {
     return null;
   } finally {
     inFlightOffscreen--;
-    if (inFlightOffscreen === 0) {
-      chrome.offscreen?.closeDocument?.().catch(() => {});
-    }
+    // Intentionally keep the lightweight offscreen document open for the browser session:
+    // Chromium revokes FileSystemDirectoryHandle grants when the last extension document closes
+    // (e.g., closing the side panel or switching tabs), which would otherwise force a Reconnect prompt every time.
   }
 }
 
@@ -303,6 +303,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === 'keep-alive') { ensureOffscreenDocument().catch(() => {}); return false; }
   if (msg?.type === 'update-badge') { updateBadge(); return false; }
   if (msg?.type === 'schedule-clip-clear') {
     const delayInMinutes = Math.max(0.5, (Number(msg.delaySec) || 30) / 60);
