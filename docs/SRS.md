@@ -1,7 +1,7 @@
-# MagicBox — SRS v1.1 (build-ready)
+# MagicBox — SRS v1.2 (v1.0.0 Public Release)
 
-Status: approved for build. Supersedes v1.0. Where this file and any other file disagree, this file wins (except a direct instruction from the owner).
-Owner: Orion · Date: 2026-11-28 · Audience: any AI coding agent + the owner.
+Status: shipped v1.0.0 (`https://github.com/Celestial-Pramit/magicbox-extension`). Where this file and any other doc disagree, this file and `docs/DESIGN.md` win.
+Author: Pramit Datta (`@Celestial-Pramit` · Celestial Orion) · Updated: 2026-12-04.
 
 ---
 
@@ -11,8 +11,8 @@ Owner: Orion · Date: 2026-11-28 · Audience: any AI coding agent + the owner.
 
 **Product:** a side panel in the owner's own Chromium browser. Drop, paste or type anything. It is auto-typed, filed into a local folder as plain files, searchable, and can self-destruct. Google Drive copy is optional per item.
 
-**In scope:** capture, local storage, organization, search, expiry, copy/open, optional Drive copy, dark animated UI.
-**Non-goals (do not build):** Web Store publishing, accounts, servers, sync between devices, encryption, collections/folders management UI, AI features, import/export tools, dashboards, command palette, markdown preview, drag-to-recategorize. See `DECISIONS.md`.
+**In scope:** capture, local storage, organization, search, expiry, copy/open, optional Drive copy, tactile daylight animated UI.
+**Non-goals (do not build):** Chrome Web Store paid accounts, backend servers, cross-device sync service, encryption, collections/folders management UI, AI features, dashboards, command palette, drag-to-recategorize. See `DECISIONS.md`.
 
 **Security stance:** own PC, owner accepts plaintext. Temp is *convenience storage, not a password manager*. It is masked on screen only. Do not add encryption.
 
@@ -37,7 +37,7 @@ Owner: Orion · Date: 2026-11-28 · Audience: any AI coding agent + the owner.
 | D8 | Drive = copy into a second folder the owner picks inside **Google Drive for desktop**. No OAuth, no API | Zero cloud setup |
 | D9 | Writes use `createWritable()` (atomic via browser swap file). Deletes go to `_meta/trash/` with id-prefixed names | Native atomicity, no collisions |
 
-**Folder permission lifecycle:** at onboarding show the tip *"When Chromium asks, choose **Allow on every visit**."* On every panel open call `queryPermission`. If not `granted`, show a **Reconnect folder** banner (button → `requestPermission` inside the click). While disconnected: captures still work (queued), list shows from the IndexedDB index, edits/deletes/open are disabled with a hint.
+**Folder permission lifecycle:** at onboarding show the tip *"When Chromium asks, choose **Allow on every visit**."* Keep `offscreen/offscreen.html` open for the browser session once connected so side-panel closes across websites do not drop session grants. On panel open call `queryPermission`: if `'prompt'` with `queue === 0`, keep the UI calm without a blocking banner and display a clickable `<folder> · Sync` pill in the footer while `maybeAutoReconnect()` grants permission seamlessly inside Save / Card Action / Rescan click gestures. Only show the speech-bubble **Vault paused / Reconnect** banner when `queue > 0`. While disconnected, captures queue safely in IndexedDB.
 
 ## 4. Architecture: who runs what
 
@@ -166,10 +166,10 @@ Phase tags: P1/P2/P3.
 | FR-2b | **Web-dragged image:** if `files` is empty and `text/html` contains an `<img src>` (or the URL's Content-Type is `image/*`), fetch the bytes (`data:` URIs decoded directly) and save as image with `source` = page/image URL; on fetch failure save as link | 1 |
 | FR-3 | Smart input box: type/paste; **Enter** saves, **Shift+Enter** newline; pasted image blob saves as image | 1 |
 | FR-4 | Chips under input: Auto (default) · Link · Note · Todo · Playlist · Temp. Chip overrides detection for that save. P1 shows Auto/Link/Note only | 1 (Todo/Playlist/Temp chips: 2) |
-| FR-5 | Temp quick buttons ⏱ 5m · 20m · 1h · 1d: save as temp with `expires`. One-time notice on first Temp use: "Temp is convenience storage in plain text, not a password manager." | 2 |
+| FR-5 | Temp quick buttons 5m · 20m · 1h · 1d + optional heading label input: save as temp with `expires`. One-time notice on first Temp use: "Temp is convenience storage in plain text, not a password manager." Live amber dot shown on the `Temp` tab while active secrets exist | 2 |
 | FR-6 | Right-click "Send to MagicBox" on page, link, selection, image. Service worker enqueues; page → link with tab title; image → fetched blob | 1 |
-| FR-7 | Shortcuts: `Alt+Shift+M` open panel (synchronous `sidePanel.open`, then focus the input); `Alt+Shift+S` save current tab as link silently (badge ✓ 1.5 s, no panel). Toolbar icon opens the panel (`setPanelBehavior`) | 1 |
-| FR-8 | "Save all tabs in this window" → one `tabset` item | 2 |
+| FR-7 | Shortcuts: `Alt+Shift+M` open panel (synchronous `sidePanel.open`, then focus the input); `Alt+Shift+S` save current tab as link silently (badge ✓ 1.5 s, no panel); `?` opens Shortcuts cheat-sheet dialog. Toolbar icon opens the panel (`setPanelBehavior`) | 1 |
+| FR-8 | 1-click "Save current tab" and "Save all tabs in this window" buttons in the capture rail (`tabset` item) | 2 |
 | FR-9 | Toast on every save ("Stored in Links"). Absorb animation | toast 1, animation 3 |
 | FR-10 | Duplicate URL (normalized) → no new file; bump existing item (`updated` = now, sorted by `updated ?? created`), toast "Already in box" | 2 |
 
@@ -187,7 +187,7 @@ Link saved immediately with hostname as title; background fetch updates title an
 | FR-15 | Delete → trash (§5.4) with 8 s Undo toast. **Trash tab:** list, Restore, Delete forever, Empty trash | 1 |
 | FR-16 | Reveal path: card menu "Copy path" (relative path inside MagicBox) | 1 |
 | FR-17 | Todo cards: tick inline, writes `.md`; progress "2/5" | 2 |
-| FR-18 | Note cards: click to expand and edit in a plain `<textarea>`; autosave | 2 |
+| FR-18 | Unified inline Edit Tray: double-click any card heading or click Edit to modify heading + content dynamically per item type (URL, Note, Todo checklist lines, Playlist/Tabset URLs, Temp secret, or File display heading) with `Enter` / `Ctrl+Enter` save | 2 |
 | FR-19 | Tags: free text, autocomplete from existing; stored in frontmatter / binary-meta; tag chips row filter | 2 |
 | FR-20 | Settings: root folder (changing warns that old data is not moved), animations on/off, Temp behavior, clipboard clear, queue cap, Rebuild index, Rescan folder | 1 basic, 3 full |
 | FR-21 | **Rebuild index:** scan type folders, parse frontmatter + `binary-meta.json`, rebuild IndexedDB index, drop expired temp, apply 4 KB `searchText` cap. Non-md files without metadata → `file` items. Non-frontmatter `.md` → `note` | 1 |

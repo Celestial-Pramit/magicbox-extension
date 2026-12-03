@@ -72,3 +72,14 @@ Two independent reviews of v1.0 were evaluated (R1 = GPT review, R2 = Google dee
 
 ## Notes on source quality
 Both reviews found the same core flaw (queue in `chrome.storage.local` plus service-worker disk writes). R1 is stronger on data integrity and product tests, weaker on platform specifics, and over-scores itself. R2 is stronger on Chromium behavior but proposes extra machinery (OPFS, disk index, tool-specific rule files) and cites version numbers that were not verified; those were not adopted as dependencies.
+
+---
+
+## v1.0.0 Public Release Addendum (Owner-Approved)
+
+| Change | Rationale |
+|---|---|
+| Open-source MIT release (`v1.0.0`) on GitHub (`@Celestial-Pramit`) | Shipped clean Load-Unpacked distribution + release archive while keeping zero external runtime dependencies or telemetry. |
+| **Tactile Daylight & Physical Mechanics** visual system (`docs/DESIGN.md`) | Replaced dark glow aesthetics with drafting-paper canvas, architectural border-weight hierarchy, 3D-lipped buttons, wire-rim-glasses crate mascot, and type-reactive **Store** button (~`0.23%` idle CPU, `1` GPU layer). |
+| Unified dynamic inline Edit Tray (heading + content across all 8 types) | Lets users rename headings or update URLs/notes/todos/playlists/Temp secrets cleanly in place without editing raw `.md` files manually. |
+| Quiet Reconnect UX + session-persistent offscreen anchor | Eliminated recurring "Vault paused" nags when closing/reopening the side panel across tabs (`queue === 0` shows a quiet `<folder> · Sync` pill + gesture auto-reconnect). |

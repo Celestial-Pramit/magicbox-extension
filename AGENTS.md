@@ -1,6 +1,6 @@
 # AGENTS.md — MagicBox
 
-You are an AI coding agent in the project folder of **MagicBox**: a personal Chromium (Chrome/Edge) Manifest V3 extension, loaded unpacked, never published. It is a dark, animated drop box (side panel) where the owner drags/pastes/types URLs, text, todos, YouTube playlists, short-lived secrets and files. Everything is saved as organized plain files in a local folder; Google Drive copy is optional and per item.
+You are an AI coding agent in the project folder of **MagicBox**: an open-source local-first Chromium (Chrome/Edge) Manifest V3 side-panel extension by Pramit Datta (`@Celestial-Pramit`). It is a Tactile Daylight desk-box companion (`docs/DESIGN.md`) where users drag/paste/type URLs, notes, todos, YouTube playlists, short-lived secrets and files, saved as organized plain files in a local folder with optional one-way Google Drive copy.
 
 You need no extra prompt. Follow this file, then the SRS.
 
@@ -24,7 +24,7 @@ You need no extra prompt. Follow this file, then the SRS.
 - **Never lose a capture.** Every capture gets a permanent id and goes through the idempotent pipeline (SRS §7). A capture is shown as saved only after the file exists on disk.
 - **Secrets:** never `console.log` Temp item content. Temp items never go to Drive and never appear in logs, toasts or error messages.
 - **Errors:** every FSA / network / storage call is wrapped; failures become a short toast and a state in the UI (SRS §15), never a silent failure or a crash.
-- **UI language:** English, short labels. Dark theme per SRS §13.
+- **UI language:** English, short labels. Tactile Daylight theme per `docs/DESIGN.md` and SRS §13.
 - **Git:** if a git repo exists, commit after each logical step with message `P<phase>: <what>`.
 
 ## Platform gotchas you must respect (details in SRS §14)
@@ -46,6 +46,9 @@ PROGRESS.md        live state: phase status, checklists, decisions, proposals
 docs/SRS.md        full requirements (authority)
 docs/DESIGN.md     visual system: thesis, tokens, component & motion rules
 docs/DECISIONS.md  review log: accepted / rejected ideas and why
+CHANGELOG.md       version history (v1.0.0+)
+SECURITY.md        privacy stance, permissions audit & reporting
+CONTRIBUTING.md    developer setup & coding guidelines
 manifest.json, background/, panel/, offscreen/, core/, icons/   the extension (SRS §12)
 ```
 

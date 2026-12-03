@@ -9,7 +9,8 @@ Status values: `NOT STARTED` · `IN PROGRESS` · `READY FOR OWNER TEST` · `DONE
 |---|---|---|
 | 1 — Core Box | DONE | 2026-11-28 |
 | 2 — Daily Hassle | DONE | 2026-11-28 |
-| 3 — Drive + Magic polish | READY FOR OWNER TEST | 2026-11-28 |
+| 3 — Drive + Magic polish | DONE | 2026-12-04 |
+| v1.0.0 — Public Release | DONE | 2026-12-04 |
 
 ---
 
@@ -64,10 +65,8 @@ Automated Node tests (`verify_phase1/2/3.mjs`) + real **Microsoft Edge 158** (`m
 | Active animating layers (idle) | 3 | **1** | −2 (budget ≤ 6) |
 | 5,000-item cold reload | 151 ms (prev 176 ms) | **147 ms** | −16% vs P3 |
 
-Remaining manual real-world checks (reload unpacked at `edge://extensions`):
-1. **Google Drive for desktop folder:** open **Settings → Choose Drive**, pick a folder inside your real Google Drive for desktop directory (marked **Available offline** in Explorer), click **Send to Drive** on a PDF/note, and confirm the file appears in `<Drive>/<Type>/`.
-2. **Side-panel resize, tactile feel & mascot:** resize the Edge side panel from ~320 px to ~480 px; click `[Store]` and filter tabs to feel the instant 3D-lip compression; scroll down to see the mascot compact; drag a file over the panel to inspect the dashed paper drop-chute and open-lid mascot.
-3. **Motion pause:** confirm mascot idle bobbing pauses when hiding the panel or toggling off **Mascot & tactile animations** in Settings.
+Remaining optional manual smoke check (real Google Drive for desktop folder):
+1. Open **Settings → Choose Drive**, select a folder inside your real Google Drive for desktop directory (marked **Available offline** in Explorer), click **Send to Drive** on a file/note, and confirm `<Drive>/<Type>/<filename>` appears on disk.
 
 ## Decisions
 - 2026-11-28: Used one `"Send to MagicBox"` context menu item with `contexts: ['page', 'link', 'selection', 'image']` instead of four separate menu entries (simpler UI).
@@ -95,4 +94,4 @@ Remaining manual real-world checks (reload unpacked at `edge://extensions`):
 _(none)_
 
 ## Known issues
-- `panel/panel.js` is 410 lines and `panel/ui/cards.js` is 330 lines (slightly above the ~300-line guideline due to wiring all Phase 1–3 handlers and card variants cleanly without introducing extra indirection).
+- `panel/panel.js` (525 lines) and `panel/ui/cards.js` (435 lines) exceed the ~300-line guideline due to wiring all Phase 1–3 handlers, quiet Reconnect recovery, live type-reactive Store hint, and the unified dynamic inline Edit Tray without adding extra module hops.

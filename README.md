@@ -77,14 +77,18 @@ We don't lack productivity apps. Most people already juggle **Notion**, **Obsidi
 
 ## Quick Start (60 Seconds)
 
-1. Clone or download this repository:
-   ```bash
-   git clone https://github.com/Celestial-Pramit/magicbox-extension.git
-   ```
-2. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and select the `magicbox-extension` folder.
-5. Click the **MagicBox** toolbar mascot or press **`Alt+Shift+M`** → pick a normal local folder (avoid Desktop, Documents, Downloads, or drive roots) and choose **Allow on every visit** if prompted.
+**Option A — Download Release ZIP (Recommended):**
+1. Download **`magicbox-extension-v1.0.0.zip`** from the [Releases](https://github.com/Celestial-Pramit/magicbox-extension/releases/latest) page and unzip it.
+2. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and enable **Developer mode** (top right).
+3. Click **Load unpacked** and select the unzipped folder.
+
+**Option B — Clone from Git:**
+```bash
+git clone https://github.com/Celestial-Pramit/magicbox-extension.git
+```
+Then load the `magicbox-extension` folder via **Developer mode → Load unpacked**.
+
+Click the **MagicBox** toolbar mascot or press **`Alt+Shift+M`** → pick a normal local folder (avoid Desktop, Documents, Downloads, or drive roots) and choose **Allow on every visit** if prompted.
 
 ---
 
@@ -144,7 +148,8 @@ Temp items are **convenience storage in plain text**, not a replacement for a de
 - [docs/SRS.md](docs/SRS.md) — Software Requirements Specification, idempotent pipeline, and acceptance tests
 - [docs/DESIGN.md](docs/DESIGN.md) — *Tactile Daylight & Physical Mechanics* design tokens, border hierarchy, and motion budget
 - [docs/DECISIONS.md](docs/DECISIONS.md) — Engineering decisions log
-- [PROGRESS.md](PROGRESS.md) — Phase completion log & Edge CDP telemetry (`0.18–0.32%` idle CPU, `1` idle GPU layer, `~150 ms` 5,000-item load)
+- [PROGRESS.md](PROGRESS.md) — Phase completion log & Edge CDP telemetry (`0.23%` idle CPU, `1` idle GPU layer, `~147 ms` 5,000-item load)
+- [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 
 </details>
 
